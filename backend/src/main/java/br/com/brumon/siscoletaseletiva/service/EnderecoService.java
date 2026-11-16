@@ -22,7 +22,10 @@ public class EnderecoService {
         this.rep = rep;
         this.repMorador = repMorador;
     }
-    //Todos os filtros enviados são combinados (AND); os que vierem nulos ou em branco são ignorados.
+    // Todos os filtros enviados são combinados, os que vierem nulos ou em branco são ignorados.
+    // Melhorias depois: Fazer um metodo para esse AllOf() em Specification e fazer um DTO para filtros de cada
+    // specification, e ai aqui embaixo so chamar esse metodo novo com o dto como parametro, ai deixa tudo
+    // mais limpo
     @Transactional(readOnly = true)
     public Page<EnderecoResponseDTO> listar(Integer idMorador, String cep, String uf, String municipio,
                                             String bairro, String logradouro, Pageable pageable) {
