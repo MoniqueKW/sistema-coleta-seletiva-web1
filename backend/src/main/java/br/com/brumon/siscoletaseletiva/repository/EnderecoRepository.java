@@ -9,6 +9,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EnderecoRepository extends JpaRepository<Endereco, Integer>, JpaSpecificationExecutor<Endereco> {
-    void deleteByMorador_Id(Integer idMorador);
     boolean existsByMorador_Id(Integer idMorador);
 }
