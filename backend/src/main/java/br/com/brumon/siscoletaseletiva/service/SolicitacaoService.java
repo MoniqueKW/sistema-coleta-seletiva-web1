@@ -201,7 +201,7 @@ public class SolicitacaoService {
         return converterParaDTO(solicitacao);
     }
 
-    //atualizacao nao muda os dados dela antes dela sair de "SOLICITADA"
+    //atualizacao nao muda os dados dela depois dela sair de "SOLICITADA"
     @Transactional
     public SolicitacaoResponseDTO atualizarSolicitacao (Integer id, Integer idOperador,
                                                         SolicitacaoUpdateRequestDTO solicitacaodto) {
