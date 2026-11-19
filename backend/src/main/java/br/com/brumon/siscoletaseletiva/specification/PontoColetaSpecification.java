@@ -46,6 +46,9 @@ public class PontoColetaSpecification {
             if (idMaterial == null) {
                 return null;
             }
+            // faz uma query da query do return (uma subquery), procurando registros
+            // que tenham o id do ponto e o id do mateiral passado no metodo, retornando os que
+            // existirem
             Subquery<Integer> vinculo = query.subquery(Integer.class);
             Root<MaterialAceito> aceito = vinculo.from(MaterialAceito.class);
             vinculo.select(aceito.get("id").get("idPonto"))
