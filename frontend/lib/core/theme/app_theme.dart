@@ -24,8 +24,8 @@ class AppTheme {
       scaffoldBackgroundColor: backgroundColor,
 
       appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
-        foregroundColor: darkGreen,
+        backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
       ),
