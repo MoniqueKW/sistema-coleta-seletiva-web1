@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 
