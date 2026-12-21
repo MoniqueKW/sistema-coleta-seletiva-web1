@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 import 'package:coleta_seletiva_front/features/pontos/models/ponto_coleta.dart';
 import 'package:coleta_seletiva_front/features/pontos/services/ponto_coleta_service.dart';
@@ -16,6 +16,7 @@ class _PontosPageState extends State<PontosPage> {
   final TextEditingController _municipioController = TextEditingController();
   final TextEditingController _bairroController = TextEditingController();
   late Future<List<PontoColeta>> _pontosFuture;
+  bool? _recolhimentoDomiciliar;
 
   @override
   void initState() {
@@ -30,6 +31,7 @@ class _PontosPageState extends State<PontosPage> {
         municipio: _municipioController.text,
         bairro: _bairroController.text,
         situacao: 'ATIVO',
+        recolhimentoDomiciliar: _recolhimentoDomiciliar,
       );
     });
   }
@@ -38,6 +40,8 @@ class _PontosPageState extends State<PontosPage> {
     _nomeController.clear();
     _municipioController.clear();
     _bairroController.clear();
+    _recolhimentoDomiciliar = null;
+
     _buscarPontos();
   }
 
@@ -238,6 +242,33 @@ class _PontosPageState extends State<PontosPage> {
               prefixIcon: Icon(Icons.map_outlined),
             ),
             onSubmitted: (_) => _buscarPontos(),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<bool?>(
+            initialValue: _recolhimentoDomiciliar,
+            decoration: const InputDecoration(
+              labelText: 'Recolhimento domiciliar',
+              prefixIcon: Icon(Icons.local_shipping_outlined),
+            ),
+            items: const [
+              DropdownMenuItem<bool?>(
+                value: null,
+                child: Text('Todos os pontos'),
+              ),
+              DropdownMenuItem<bool?>(
+                value: true,
+                child: Text('Realiza recolhimento'),
+              ),
+              DropdownMenuItem<bool?>(
+                value: false,
+                child: Text('Não realiza recolhimento'),
+              ),
+            ],
+            onChanged: (valor) {
+              setState(() {
+                _recolhimentoDomiciliar = valor;
+              });
+            },
           ),
           const SizedBox(height: 12),
           Row(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 import 'package:coleta_seletiva_front/features/home/widgets/home_card.dart';
 import 'package:coleta_seletiva_front/features/pontos/pages/pontos_page.dart';
