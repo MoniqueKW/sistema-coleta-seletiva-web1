@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 import 'package:coleta_seletiva_front/features/home/widgets/home_card.dart';
+import 'package:coleta_seletiva_front/features/pontos/pages/pontos_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -83,7 +84,14 @@ class HomePage extends StatelessWidget {
                       description:
                           'Encontre locais disponíveis para descarte.',
                       icon: Icons.location_on_outlined,
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const PontosPage(),
+                          ),
+                        );
+                      },
                     ),
                     HomeCard(
                       title: 'Materiais',
