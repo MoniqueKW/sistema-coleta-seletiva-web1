@@ -12,7 +12,9 @@ class PontosPage extends StatefulWidget {
 
 class _PontosPageState extends State<PontosPage> {
   final PontoColetaService _service = PontoColetaService();
-
+  final TextEditingController _nomeController = TextEditingController();
+  final TextEditingController _municipioController = TextEditingController();
+  final TextEditingController _bairroController = TextEditingController();
   late Future<List<PontoColeta>> _pontosFuture;
 
   @override
@@ -21,131 +23,257 @@ class _PontosPageState extends State<PontosPage> {
     _pontosFuture = _service.listar(situacao: 'ATIVO');
   }
 
+  void _buscarPontos() {
+    setState(() {
+      _pontosFuture = _service.listar(
+        nome: _nomeController.text,
+        municipio: _municipioController.text,
+        bairro: _bairroController.text,
+        situacao: 'ATIVO',
+      );
+    });
+  }
+
+  void _limparFiltros() {
+    _nomeController.clear();
+    _municipioController.clear();
+    _bairroController.clear();
+    _buscarPontos();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pontos de coleta'),
-      ),
-      body: FutureBuilder<List<PontoColeta>>(
-        future: _pontosFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
+      appBar: AppBar(title: const Text('Pontos de coleta')),
+      body: Column(
+        children: [
+          _buildFiltros(),
+          Expanded(
+            child: FutureBuilder<List<PontoColeta>>(
+              future: _pontosFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-          if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 48,
-                      color: Colors.red,
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Não foi possível carregar os pontos de coleta.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        setState(() {
-                          _pontosFuture = _service.listar(
-                            situacao: 'ATIVO',
-                          );
-                        });
-                      },
-                      child: const Text('Tentar novamente'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          final pontos = snapshot.data ?? [];
-
-          if (pontos.isEmpty) {
-            return const Center(
-              child: Text(
-                'Nenhum ponto de coleta encontrado.',
-              ),
-            );
-          }
-
-          return ListView.builder(
-            padding: const EdgeInsets.all(20),
-            itemCount: pontos.length,
-            itemBuilder: (context, index) {
-              final ponto = pontos[index];
-
-              return Card(
-                color: Colors.white,
-                elevation: 1,
-                margin: const EdgeInsets.only(bottom: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        ponto.nome,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkGreen,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        '${ponto.logradouro}, ${ponto.numero}',
-                      ),
-                      Text(
-                        '${ponto.bairro} - '
-                        '${ponto.municipio}/${ponto.uf}',
-                      ),
-                      Text('CEP: ${ponto.cep}'),
-                      if (ponto.horarios != null)
-                        Text('Horários: ${ponto.horarios}'),
-                      if (ponto.contato != null)
-                        Text('Contato: ${ponto.contato}'),
-                      const SizedBox(height: 12),
-                      Row(
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
-                            Icons.check_circle_outline,
-                            color: AppTheme.primaryColor,
-                            size: 20,
+                            Icons.error_outline,
+                            size: 48,
+                            color: Colors.red,
                           ),
-                          const SizedBox(width: 8),
-                          Text(
-                            ponto.recolhimentoDomiciliar
-                                ? 'Realiza recolhimento domiciliar'
-                                : 'Não realiza recolhimento domiciliar',
-                            style: const TextStyle(
-                              color: AppTheme.textSecondary,
-                            ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Não foi possível carregar os pontos de coleta.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: _buscarPontos,
+                            child: const Text('Tentar novamente'),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          );
-        },
+                    ),
+                  );
+                }
+
+                final pontos = snapshot.data ?? [];
+
+                if (pontos.isEmpty) {
+                  return const Center(
+                    child: Text('Nenhum ponto de coleta encontrado.'),
+                  );
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(20),
+                  itemCount: pontos.length,
+                  itemBuilder: (context, index) {
+                    final ponto = pontos[index];
+
+                    return Card(
+                      elevation: 1,
+                      color: Colors.white,
+                      margin: const EdgeInsets.only(bottom: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: const BorderSide(color: Color(0xFFE4EBE6)),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    ponto.nome,
+                                    style: const TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.darkGreen,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.secondaryColor,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Text(
+                                    'Ativo',
+                                    style: TextStyle(
+                                      color: AppTheme.primaryColor,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+                            _infoRow(
+                              Icons.location_on_outlined,
+                              '${ponto.logradouro}, ${ponto.numero}'
+                              '${ponto.complemento != null ? ', ${ponto.complemento}' : ''}',
+                            ),
+                            const SizedBox(height: 10),
+                            _infoRow(
+                              Icons.location_city_outlined,
+                              '${ponto.bairro} - ${ponto.municipio}/${ponto.uf}',
+                            ),
+                            const SizedBox(height: 10),
+                            _infoRow(
+                              Icons.markunread_mailbox_outlined,
+                              'CEP: ${ponto.cep}',
+                            ),
+                            if (ponto.horarios != null) ...[
+                              const SizedBox(height: 10),
+                              _infoRow(Icons.access_time, ponto.horarios!),
+                            ],
+                            if (ponto.contato != null) ...[
+                              const SizedBox(height: 10),
+                              _infoRow(Icons.phone_outlined, ponto.contato!),
+                            ],
+                            const SizedBox(height: 16),
+                            const Divider(color: Color(0xFFE4EBE6)),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Icon(
+                                  ponto.recolhimentoDomiciliar
+                                      ? Icons.check_circle_outline
+                                      : Icons.info_outline,
+                                  color: AppTheme.primaryColor,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    ponto.recolhimentoDomiciliar
+                                        ? 'Realiza recolhimento domiciliar'
+                                        : 'Não realiza recolhimento domiciliar',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildFiltros() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+      child: Column(
+        children: [
+          TextField(
+            controller: _nomeController,
+            decoration: const InputDecoration(
+              labelText: 'Nome do ponto de coleta',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onSubmitted: (_) => _buscarPontos(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _municipioController,
+            decoration: const InputDecoration(
+              labelText: 'Município',
+              prefixIcon: Icon(Icons.location_city_outlined),
+            ),
+            onSubmitted: (_) => _buscarPontos(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _bairroController,
+            decoration: const InputDecoration(
+              labelText: 'Bairro',
+              prefixIcon: Icon(Icons.map_outlined),
+            ),
+            onSubmitted: (_) => _buscarPontos(),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: _buscarPontos,
+                  icon: const Icon(Icons.search),
+                  label: const Text('Pesquisar'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              OutlinedButton(
+                onPressed: _limparFiltros,
+                child: const Text('Limpar'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String texto) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 19, color: AppTheme.textSecondary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            texto,
+            style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+          ),
+        ),
+      ],
     );
   }
 }
