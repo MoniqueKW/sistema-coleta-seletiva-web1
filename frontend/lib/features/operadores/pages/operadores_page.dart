@@ -48,6 +48,38 @@ class OperadoresPage extends StatelessWidget {
     );
   }
 
+  Future<void> _excluir(
+    BuildContext context,
+    Operador o,
+    VoidCallback recarregar,
+  ) async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (dialogo) => AlertDialog(
+        title: Text('Excluir o operador ${o.nome}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogo, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogo, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmou != true) return;
+    try {
+      await ApiClient.dio.delete('$_url/${o.id}');
+      recarregar();
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(mensagemErro(e))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListaPaginada<Operador>(
@@ -68,9 +100,23 @@ class OperadoresPage extends StatelessWidget {
                 ),
           trailing: selecionar
               ? null
-              : IconButton(tooltip: 'Editar', icon: const Icon(Icons.edit_outlined), onPressed: () async {
-                  if (await _editar(context, o)) recarregar();
-                }),
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Editar',
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () async {
+                        if (await _editar(context, o)) recarregar();
+                      },
+                    ),
+                    IconButton(
+                      tooltip: 'Excluir',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _excluir(context, o, recarregar),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
