@@ -82,16 +82,12 @@ class _PontosPageState extends State<PontosPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Pontos de coleta')),
-      body: Column(
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.45,
-            ),
-            child: SingleChildScrollView(child: _buildFiltros()),
-          ),
-          Expanded(
-            child: FutureBuilder<PaginaPontos>(
+      // filtros e resultados rolam juntos, como uma página só
+      body: NestedScrollView(
+        headerSliverBuilder: (context, _) => [
+          SliverToBoxAdapter(child: _buildFiltros()),
+        ],
+        body: FutureBuilder<PaginaPontos>(
               future: _pontosFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
@@ -298,9 +294,7 @@ class _PontosPageState extends State<PontosPage> {
                   ],
                 );
               },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
