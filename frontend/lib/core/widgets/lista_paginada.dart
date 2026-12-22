@@ -50,13 +50,15 @@ class _ListaPaginadaState<T> extends State<ListaPaginada<T>> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(widget.titulo)),
-      floatingActionButton: widget.novo == null ? null : FloatingActionButton(
-        tooltip: 'Cadastrar',
-        onPressed: () async {
-          if (await widget.novo!()) _carregar();
-        },
-        child: const Icon(Icons.add),
-      ),
+            floatingActionButton: widget.novo == null 
+            ? null
+            : FloatingActionButton.extended(
+              onPressed: () async {
+                if (await widget.novo!()) _carregar();
+              },
+              icon: const Icon(Icons.add, size: 28),
+              label: const Text('Cadastrar', style: TextStyle(fontSize: 16)),
+            ),
       body: Column(
         children: [
           if (widget.rotuloBusca != null)
