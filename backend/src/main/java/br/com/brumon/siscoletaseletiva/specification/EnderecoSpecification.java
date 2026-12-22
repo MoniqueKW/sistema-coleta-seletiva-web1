@@ -1,6 +1,8 @@
 package br.com.brumon.siscoletaseletiva.specification;
 
 import br.com.brumon.siscoletaseletiva.model.entity.Endereco;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
 import org.springframework.data.jpa.domain.Specification;
 
 //Cada metodo abaixo é um filtro independente. Quando o parâmetro não foi enviado (ou veio em branco),
@@ -33,18 +35,24 @@ public class EnderecoSpecification {
         return contem("logradouro", logradouro);
     }
 
-    //equivale ao antigo "ContainingIgnoreCase", busca parcial sem diferenciar maiúsculas de minúsculas.
+    //equivale ao antigo "ContainingIgnoreCase", busca parcial sem diferenciar maiúsculas, minúsculas nem acentos.
     //os caracteres % e _ digitados pelo usuário são escapados para valerem como texto comum.
     private static Specification<Endereco> contem(String campo, String valor) {
         return (root, query, criteriaBuilder) -> {
             if (valor == null || valor.isBlank()) {
                 return null;
             }
-            String escapado = valor.toLowerCase()
+            String escapado = valor
                     .replace("\\", "\\\\")
                     .replace("%", "\\%")
                     .replace("_", "\\_");
-            return criteriaBuilder.like(criteriaBuilder.lower(root.get(campo)), "%" + escapado + "%", '\\');
+            return criteriaBuilder.like(normalizar(criteriaBuilder, root.get(campo)),
+                    normalizar(criteriaBuilder, criteriaBuilder.literal("%" + escapado + "%")), '\\');
         };
+    }
+
+    //Deixa o texto em minúsculas e sem acentos (função unaccent do PostgreSQL, migration V18).
+    private static Expression<String> normalizar(CriteriaBuilder criteriaBuilder, Expression<String> texto) {
+        return criteriaBuilder.function("unaccent", String.class, criteriaBuilder.lower(texto));
     }
 }

@@ -95,7 +95,7 @@ public class SolicitacaoService {
     }
     @Transactional(readOnly = true)
     public SolicitacaoResponseDTO findByProtocoloUnico(String protocolo) {
-        Solicitacao solicitacao = rep.findByProtocoloUnico(protocolo)
+        Solicitacao solicitacao = rep.findByProtocoloUnico(protocolo.trim().toUpperCase())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Solicitação não encontrada"));
         return converterParaDTO(solicitacao);
     }

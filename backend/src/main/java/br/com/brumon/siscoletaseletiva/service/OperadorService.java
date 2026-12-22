@@ -55,7 +55,7 @@ public class OperadorService {
 
     @Transactional(readOnly = true)
     public OperadorResponseDTO findByEmail(String email) {
-        Operador operador = rep.findByEmail(email)
+        Operador operador = rep.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Operador não encontrado"));
         return converterParaDTO(operador);
     }

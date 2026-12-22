@@ -43,7 +43,7 @@ public class MoradorService {
 
     @Transactional(readOnly = true)
     public MoradorResponseDTO findByEmail(String email) {
-        Morador morador = rep.findByEmail(email).orElseThrow(() -> new RecursoNaoEncontradoException("Morador não encontrado"));
+        Morador morador = rep.findByEmail(email.trim().toLowerCase()).orElseThrow(() -> new RecursoNaoEncontradoException("Morador não encontrado"));
         return converterParaDTO(morador);
     }
     @Transactional
