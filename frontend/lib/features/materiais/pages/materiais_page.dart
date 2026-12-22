@@ -59,13 +59,20 @@ class MateriaisPage extends StatelessWidget {
               m.ativo ? 'Ativo' : 'Inativo',
             ].join('\n'),
           ),
-          onTap: !Sessao.admin ? null : () async {
-            if (await _editar(context, m)) recarregar();
-          },
-          trailing: !Sessao.admin ? null : Switch(
-            value: m.ativo,
-            onChanged: (_) => _alternar(context, m, recarregar),
-          ),
+          trailing: !Sessao.admin
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(tooltip: 'Editar', icon: const Icon(Icons.edit_outlined), onPressed: () async {
+                      if (await _editar(context, m)) recarregar();
+                    }),
+                    Switch(
+                      value: m.ativo,
+                      onChanged: (_) => _alternar(context, m, recarregar),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

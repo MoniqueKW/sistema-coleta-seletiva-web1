@@ -141,17 +141,20 @@ class MateriaisPontoPage extends StatelessWidget {
                     'Limite: ${v.limite} ${m?.unidade ?? ''}',
                 ].join('\n'),
               ),
-              onTap: !admin
-                  ? null
-                  : () async {
-                      if (await _editar(context, v)) recarregar();
-                    },
               trailing: !admin
                   ? null
-                  : IconButton(
-                      tooltip: 'Remover',
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _remover(context, v, recarregar),
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(tooltip: 'Editar', icon: const Icon(Icons.edit_outlined), onPressed: () async {
+                          if (await _editar(context, v)) recarregar();
+                        }),
+                        IconButton(
+                          tooltip: 'Remover',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _remover(context, v, recarregar),
+                        ),
+                      ],
                     ),
             );
           },

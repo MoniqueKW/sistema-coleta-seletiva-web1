@@ -1,3 +1,4 @@
+import 'package:coleta_seletiva_front/core/widgets/form_dialog.dart';
 import 'package:coleta_seletiva_front/features/pontos/pages/materiais_ponto_page.dart';
 import 'package:coleta_seletiva_front/features/materiais/services/material_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -193,7 +194,7 @@ class _PontosPageState extends State<PontosPage> {
                               const SizedBox(height: 10),
                               _infoRow(
                                 Icons.markunread_mailbox_outlined,
-                                'CEP: ${ponto.cep}',
+                                'CEP: ${formatarCep(ponto.cep)}',
                               ),
                               if (ponto.horarios != null) ...[
                                 const SizedBox(height: 10),

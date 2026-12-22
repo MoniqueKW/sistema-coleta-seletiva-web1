@@ -78,16 +78,19 @@ class AdminPontosPage extends StatelessWidget {
       item: (p, recarregar) => Card(
         child: ListTile(
           title: Text(p.nome),
-          subtitle: Text(
+          // botões embaixo para o nome não ficar espremido no celular
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
             '${p.bairro} - ${p.municipio}/${p.uf}\n'
             '${p.situacao == 'ATIVO' ? 'Ativo' : 'Inativo'}',
           ),
-          onTap: () async {
-            if (await _editar(context, p)) recarregar();
-          },
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
+              Row(
             children: [
+              IconButton(tooltip: 'Editar', icon: const Icon(Icons.edit_outlined), onPressed: () async {
+                if (await _editar(context, p)) recarregar();
+              }),
               IconButton(
                 tooltip: 'Materiais aceitos',
                 icon: const Icon(Icons.recycling),
@@ -115,6 +118,8 @@ class AdminPontosPage extends StatelessWidget {
                 value: p.situacao == 'ATIVO',
                 onChanged: (_) => _alternar(context, p, recarregar),
               ),
+            ],
+          ),
             ],
           ),
         ),

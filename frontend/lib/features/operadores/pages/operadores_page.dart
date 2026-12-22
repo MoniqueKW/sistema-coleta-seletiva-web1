@@ -59,17 +59,18 @@ class OperadoresPage extends StatelessWidget {
         child: ListTile(
           title: Text(o.nome),
           subtitle: Text(o.email),
-          onTap: () async {
-            if (selecionar) {
-              Sessao.entrar(
-                context,
-                Sessao(Perfil.operador, o.nome, id: o.id, idPonto: idPonto),
-                const HomePage(),
-              );
-            } else if (await _editar(context, o)) {
-              recarregar();
-            }
-          },
+          onTap: !selecionar
+              ? null
+              : () => Sessao.entrar(
+                  context,
+                  Sessao(Perfil.operador, o.nome, id: o.id, idPonto: idPonto),
+                  const HomePage(),
+                ),
+          trailing: selecionar
+              ? null
+              : IconButton(tooltip: 'Editar', icon: const Icon(Icons.edit_outlined), onPressed: () async {
+                  if (await _editar(context, o)) recarregar();
+                }),
         ),
       ),
     );

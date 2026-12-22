@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:coleta_seletiva_front/core/network/pagina.dart';
 
 class Campo {
@@ -20,6 +21,12 @@ class Campo {
     this.simNao = false,
     this.opcoes,
   });
+}
+
+/// 49500000 -> 49500-000 (aceita valores antigos com traço).
+String formatarCep(String cep) {
+  final n = cep.replaceAll(RegExp(r'\D'), '');
+  return n.length == 8 ? '${n.substring(0, 5)}-${n.substring(5)}' : cep;
 }
 
 /// Retorna true se salvou.
@@ -52,7 +59,11 @@ class _FormDialogState extends State<_FormDialog> {
   final _form = GlobalKey<FormState>();
   late final Map<String, TextEditingController> _controllers = {
     for (final c in widget.campos)
-      c.chave: TextEditingController(text: c.inicial),
+      c.chave: TextEditingController(
+        text: c.chave == 'cep'
+            ? c.inicial?.replaceAll(RegExp(r'\D'), '')
+            : c.inicial,
+      ),
   };
   Map _errosApi = {};
   String? _erro;
@@ -134,16 +145,31 @@ class _FormDialogState extends State<_FormDialog> {
                     child: TextFormField(
                       controller: _controllers[c.chave],
                       maxLength: c.max,
+                      keyboardType: c.chave == 'cep'
+                          ? TextInputType.number
+                          : null,
+                      inputFormatters: c.chave == 'cep'
+                          ? [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(8),
+                            ]
+                          : null,
                       decoration: InputDecoration(
                         labelText: c.obrigatorio ? '${c.rotulo} *' : c.rotulo,
                         errorText: _errosApi[c.chave]?.toString(),
                         errorMaxLines: 3,
                         counterText: '',
                       ),
-                      validator: (v) =>
-                          c.obrigatorio && (v == null || v.trim().isEmpty)
-                          ? 'Campo obrigatório'
-                          : null,
+                      validator: (v) {
+                        final texto = v?.trim() ?? '';
+                        if (c.obrigatorio && texto.isEmpty) {
+                          return 'Campo obrigatório';
+                        }
+                        if (c.chave == 'cep' && texto.length != 8) {
+                          return 'Informe os 8 números';
+                        }
+                        return null;
+                      },
                     ),
                   ),
                 if (_erro != null)

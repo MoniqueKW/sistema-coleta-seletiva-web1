@@ -43,11 +43,11 @@ class EnderecosPage extends StatelessWidget {
         child: ListTile(
           title: Text('${e.logradouro}, ${e.numero}'),
           subtitle: Text(
-            '${e.bairro} - ${e.municipio}/${e.uf}\nCEP: ${e.cep}',
+            '${e.bairro} - ${e.municipio}/${e.uf}\nCEP: ${formatarCep(e.cep)}',
           ),
-          onTap: () async {
+          trailing: IconButton(tooltip: 'Editar', icon: const Icon(Icons.edit_outlined), onPressed: () async {
             if (await _editar(context, e)) recarregar();
-          },
+          }),
         ),
       ),
     );
