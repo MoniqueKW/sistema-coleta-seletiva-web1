@@ -10,7 +10,11 @@ import 'package:coleta_seletiva_front/features/pontos/models/pagina_pontos.dart'
 
 class PontosPage extends StatefulWidget {
   // preenchidos só na visão do administrador
-  final Widget Function(PontoColeta ponto, VoidCallback recarregar)? acoes;
+  final Widget Function(
+    PontoColeta ponto,
+    VoidCallback recarregar,
+    Widget botaoMateriais,
+  )? acoes;
   final Future<bool> Function()? novo;
 
   const PontosPage({super.key, this.acoes, this.novo});
@@ -227,27 +231,45 @@ class _PontosPageState extends State<PontosPage> {
                                 const SizedBox(height: 10),
                                 _infoRow(Icons.phone_outlined, formatarTelefone(ponto.contato!)),
                               ],
-                              // compensa o recuo do botão para o ícone alinhar com os de cima
-                              Transform.translate(
-                                offset: const Offset(-12, 0),
-                                child: TextButton.icon(
-                                onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => MateriaisPontoPage(
-                                      idPonto: ponto.idPonto,
-                                      nomePonto: ponto.nome,
+                              // só administrador: informação fica acima do traço
+                              if (_admin) ...[
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Icon(
+                                    ponto.recolhimentoDomiciliar
+                                        ? Icons.check_circle_outline
+                                        : Icons.info_outline,
+                                    color: AppTheme.primaryColor,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      ponto.recolhimentoDomiciliar
+                                          ? 'Realiza recolhimento domiciliar'
+                                          : 'Não realiza recolhimento domiciliar',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppTheme.textSecondary,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                icon: const Icon(Icons.recycling),
-                                label: Text(
-                                  _admin
-                                      ? 'Gerenciar materiais aceitos'
-                                      : 'Materiais aceitos',
-                                ),
+                                ],
                               ),
-                              ),
+                              const SizedBox(height: 16),
+                              const Divider(color: Color(0xFFE4EBE6)),
+                                widget.acoes!(
+                                  ponto,
+                                  () => _irParaPagina(_paginaAtual),
+                                  _botaoMateriais(ponto),
+                                ),
+                              ] else ...[
+                                // compensa o recuo do botão para alinhar os ícones
+                                Transform.translate(
+                                  offset: const Offset(-12, 0),
+                                  child: _botaoMateriais(ponto),
+                                ),
                               const SizedBox(height: 16),
                               const Divider(color: Color(0xFFE4EBE6)),
                               const SizedBox(height: 10),
@@ -274,11 +296,7 @@ class _PontosPageState extends State<PontosPage> {
                                   ),
                                 ],
                               ),
-                              if (widget.acoes != null)
-                                widget.acoes!(
-                                  ponto,
-                                  () => _irParaPagina(_paginaAtual),
-                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -328,6 +346,24 @@ class _PontosPageState extends State<PontosPage> {
                 );
               },
         ),
+      ),
+    );
+  }
+
+  Widget _botaoMateriais(PontoColeta ponto) {
+    return TextButton.icon(
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MateriaisPontoPage(
+            idPonto: ponto.idPonto,
+            nomePonto: ponto.nome,
+          ),
+        ),
+      ),
+      icon: const Icon(Icons.recycling),
+      label: Text(
+        _admin ? 'Gerenciar materiais aceitos' : 'Materiais aceitos',
       ),
     );
   }

@@ -67,30 +67,43 @@ class AdminPontosPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return PontosPage(
       novo: () => _editar(context),
-      // "Materiais aceitos" já faz parte do card
-      acoes: (p, recarregar) => Row(
+      // o botão de materiais vem pronto da tela de consulta
+      acoes: (p, recarregar, botaoMateriais) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconButton(
-            tooltip: 'Editar',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () async {
-              if (await _editar(context, p)) recarregar();
-            },
-          ),
-          IconButton(
-            tooltip: 'Operadores',
-            icon: const Icon(Icons.badge_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => OperadoresPage(idPonto: p.idPonto),
-              ),
+          // mesmo recuo do botão de materiais, para os ícones alinharem
+          Transform.translate(
+            offset: const Offset(-12, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextButton.icon(
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Editar'),
+                  onPressed: () async {
+                    if (await _editar(context, p)) recarregar();
+                  },
+                ),
+                botaoMateriais,
+                TextButton.icon(
+                  icon: const Icon(Icons.badge_outlined),
+                  label: const Text('Gerenciar operadores'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => OperadoresPage(idPonto: p.idPonto),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const Spacer(),
-          Switch(
-            value: p.situacao == 'ATIVO',
-            onChanged: (_) => _alternar(context, p, recarregar),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Switch(
+              value: p.situacao == 'ATIVO',
+              onChanged: (_) => _alternar(context, p, recarregar),
+            ),
           ),
         ],
       ),
