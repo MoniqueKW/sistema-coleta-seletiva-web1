@@ -1,15 +1,71 @@
+import 'package:coleta_seletiva_front/core/network/pagina.dart';
+import 'package:coleta_seletiva_front/core/session/sessao.dart';
+import 'package:coleta_seletiva_front/features/moradores/pages/enderecos_page.dart';
+import 'package:coleta_seletiva_front/features/moradores/services/morador_service.dart';
+import 'package:coleta_seletiva_front/features/perfil/pages/perfil_page.dart';
+import 'package:coleta_seletiva_front/features/pontos/pages/admin_pontos_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 import 'package:coleta_seletiva_front/features/home/widgets/home_card.dart';
+import 'package:coleta_seletiva_front/features/materiais/pages/materiais_page.dart';
+import 'package:coleta_seletiva_front/features/moradores/pages/moradores_page.dart';
 import 'package:coleta_seletiva_front/features/pontos/pages/pontos_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
+  List<Widget> _cards(BuildContext context) {
+    final sessao = Sessao.atual!;
+    void abrir(Widget p) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => p));
+    Widget card(String t, String d, IconData i, VoidCallback f) =>
+        HomeCard(title: t, description: d, icon: i, onTap: f);
+    final materiais = card('Materiais', 'Materiais e como preparar.',
+        Icons.recycling, () => abrir(const MateriaisPage()));
+    final pontos = card('Pontos de coleta', 'Encontre onde descartar.',
+        Icons.location_on_outlined, () => abrir(const PontosPage()));
+
+    return switch (sessao.perfil) {
+      Perfil.morador => [
+        pontos,
+        materiais,
+        card('Meus endereços', 'Cadastre e edite.', Icons.home_outlined, () {
+          abrir(EnderecosPage(idMorador: sessao.id!, nomeMorador: sessao.nome));
+        }),
+        card('Meus dados', 'Atualize seu cadastro.', Icons.person_outline,
+            () async {
+          try {
+            final m = await MoradorService().buscar(sessao.id!);
+            if (context.mounted) await editarMorador(context, m);
+          } catch (e) {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(mensagemErro(e))));
+          }
+        }),
+      ],
+      Perfil.operador => [pontos, materiais],
+      Perfil.admin => [
+        card('Pontos de coleta', 'Pontos e operadores.',
+            Icons.location_on_outlined, () => abrir(const AdminPontosPage())),
+        materiais,
+        card('Moradores', 'Consulte os cadastros.', Icons.people_outline,
+            () => abrir(const MoradoresPage())),
+      ],
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          IconButton(
+            tooltip: 'Trocar perfil',
+            icon: const Icon(Icons.logout),
+            onPressed: () => Sessao.entrar(context, Sessao.atual, const PerfilPage()),
+          ),
+        ],
         title: const Text(
           'Coleta Seletiva',
           style: TextStyle(
@@ -29,11 +85,11 @@ class HomePage extends StatelessWidget {
                 color: AppTheme.secondaryColor,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Bem-vindo ao Coleta Seletiva!',
+                    'Olá, ${Sessao.atual!.nome}!',
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
@@ -76,37 +132,8 @@ class HomePage extends StatelessWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
-                  childAspectRatio: isWide ? 1.3 : 2.2,
-                  children: [
-                    HomeCard(
-                      title: 'Pontos de coleta',
-                      description:
-                          'Encontre locais disponíveis para descarte.',
-                      icon: Icons.location_on_outlined,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const PontosPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    HomeCard(
-                      title: 'Materiais',
-                      description:
-                          'Consulte os materiais aceitos para coleta.',
-                      icon: Icons.recycling,
-                      onTap: () {},
-                    ),
-                    HomeCard(
-                      title: 'Solicitações',
-                      description:
-                          'Acompanhe suas solicitações de coleta.',
-                      icon: Icons.assignment_outlined,
-                      onTap: () {},
-                    ),
-                  ],
+                  childAspectRatio: isWide ? 1.3 : 1.8,
+                  children: _cards(context),
                 );
               },
             ),

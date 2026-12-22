@@ -1,7 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
-import 'package:coleta_seletiva_front/features/home/pages/home_page.dart';
+import 'package:coleta_seletiva_front/features/perfil/pages/perfil_page.dart';
 
 void main() {
   runApp(const ColetaSeletivaApp());
@@ -16,7 +16,7 @@ class ColetaSeletivaApp extends StatelessWidget {
       title: 'Coleta Seletiva',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const HomePage(),
+      home: const PerfilPage(),
     );
   }
 }

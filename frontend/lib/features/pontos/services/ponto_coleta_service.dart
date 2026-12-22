@@ -1,5 +1,4 @@
 import 'package:coleta_seletiva_front/core/network/api_client.dart';
-import 'package:coleta_seletiva_front/features/pontos/models/ponto_coleta.dart';
 import 'package:dio/dio.dart';
 import 'package:coleta_seletiva_front/features/pontos/models/pagina_pontos.dart';
 
