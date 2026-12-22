@@ -241,7 +241,11 @@ class _PontosPageState extends State<PontosPage> {
                                   ),
                                 ),
                                 icon: const Icon(Icons.recycling),
-                                label: const Text('Materiais aceitos'),
+                                label: Text(
+                                  _admin
+                                      ? 'Gerenciar materiais aceitos'
+                                      : 'Materiais aceitos',
+                                ),
                               ),
                               ),
                               const SizedBox(height: 16),
