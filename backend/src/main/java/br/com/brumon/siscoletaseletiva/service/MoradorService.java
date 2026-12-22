@@ -7,6 +7,7 @@ import br.com.brumon.siscoletaseletiva.exception.RecursoDuplicadoException;
 import br.com.brumon.siscoletaseletiva.exception.RecursoNaoEncontradoException;
 import br.com.brumon.siscoletaseletiva.exception.RegraNegocioException;
 import br.com.brumon.siscoletaseletiva.repository.MoradorRepository;
+import br.com.brumon.siscoletaseletiva.repository.EnderecoRepository;
 import br.com.brumon.siscoletaseletiva.repository.SolicitacaoRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +19,9 @@ import org.springframework.stereotype.Service;
 public class MoradorService {
     private final MoradorRepository rep;
     private final SolicitacaoRepository repSolicitacao;
-    public MoradorService(MoradorRepository rep, SolicitacaoRepository repSolicitacao) {
+    private final EnderecoRepository repEndereco;
+    public MoradorService(MoradorRepository rep, SolicitacaoRepository repSolicitacao, EnderecoRepository repEndereco) {
+        this.repEndereco = repEndereco;
         this.rep = rep;
         this.repSolicitacao = repSolicitacao;
     }
@@ -97,6 +100,8 @@ public class MoradorService {
                     "Não é possível excluir este morador, pois ele possui solicitações vinculadas."
             );
         }
+        // os endereços pertencem só a este morador e precisam sair antes (chave estrangeira)
+        repEndereco.deleteByMorador_Id(idMorador);
         rep.delete(morador);
     }
 
