@@ -1,3 +1,4 @@
+import 'package:coleta_seletiva_front/core/utils/telefone.dart';
 import 'package:coleta_seletiva_front/features/pontos/pages/materiais_ponto_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/network/api_client.dart';
@@ -26,7 +27,7 @@ class AdminPontosPage extends StatelessWidget {
         Campo('uf', 'UF', 2, inicial: p?.uf),
         Campo('cep', 'CEP', 10, inicial: p?.cep),
         Campo('contato', 'Telefone com DDD', 20,
-            inicial: p?.contato, obrigatorio: false),
+            inicial: p?.contato == null ? null : formatarTelefone(p!.contato!), obrigatorio: false),
         Campo('horarios', 'Horários', 255,
             inicial: p?.horarios, obrigatorio: false),
         Campo('recolhimentoDomiciliar', 'Faz recolhimento domiciliar', 5,

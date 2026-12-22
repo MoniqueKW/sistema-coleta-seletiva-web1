@@ -25,6 +25,8 @@ class MoradorService {
       ? _dio.post('/moradores', data: dados)
       : _dio.put('/moradores/$id', data: dados);
 
+  Future<void> excluir(int id) => _dio.delete('/moradores/$id');
+
   Future<Pagina<Endereco>> enderecos(int idMorador, int pagina) async {
     final r = await _dio.get(
       '/enderecos',

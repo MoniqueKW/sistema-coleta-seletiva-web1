@@ -1,3 +1,4 @@
+import 'package:coleta_seletiva_front/core/utils/telefone.dart';
 import 'package:coleta_seletiva_front/core/widgets/form_dialog.dart';
 import 'package:coleta_seletiva_front/features/pontos/pages/materiais_ponto_page.dart';
 import 'package:coleta_seletiva_front/features/materiais/services/material_service.dart';
@@ -202,7 +203,7 @@ class _PontosPageState extends State<PontosPage> {
                               ],
                               if (ponto.contato != null) ...[
                                 const SizedBox(height: 10),
-                                _infoRow(Icons.phone_outlined, ponto.contato!),
+                                _infoRow(Icons.phone_outlined, formatarTelefone(ponto.contato!)),
                               ],
                               // compensa o recuo do botão para o ícone alinhar com os de cima
                               Transform.translate(
