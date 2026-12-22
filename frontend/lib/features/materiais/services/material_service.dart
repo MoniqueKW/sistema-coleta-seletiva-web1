@@ -6,12 +6,12 @@ class MaterialService {
   final _dio = ApiClient.dio;
 
   Future<Pagina<MaterialReciclavel>> listar(String nome, int pagina,
-      {bool soAtivos = false}) async {
+      {bool soAtivos = false, int tamanho = 20}) async {
     final r = await _dio.get(
       '/materiais',
       queryParameters: {
         'page': pagina,
-        'size': 20,
+        'size': tamanho,
         if (soAtivos) 'situacao': 'ATIVO',
         if (nome.isNotEmpty) 'nome': nome,
       },
