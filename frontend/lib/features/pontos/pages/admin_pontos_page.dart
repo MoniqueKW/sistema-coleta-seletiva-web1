@@ -1,13 +1,11 @@
+import 'package:coleta_seletiva_front/features/pontos/pages/pontos_page.dart';
 import 'package:coleta_seletiva_front/core/utils/telefone.dart';
-import 'package:coleta_seletiva_front/features/pontos/pages/materiais_ponto_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/network/api_client.dart';
 import 'package:coleta_seletiva_front/core/network/pagina.dart';
 import 'package:coleta_seletiva_front/core/widgets/form_dialog.dart';
-import 'package:coleta_seletiva_front/core/widgets/lista_paginada.dart';
 import 'package:coleta_seletiva_front/features/operadores/pages/operadores_page.dart';
 import 'package:coleta_seletiva_front/features/pontos/models/ponto_coleta.dart';
-import 'package:coleta_seletiva_front/features/pontos/services/ponto_coleta_service.dart';
 
 class AdminPontosPage extends StatelessWidget {
   const AdminPontosPage({super.key});
@@ -67,63 +65,34 @@ class AdminPontosPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListaPaginada<PontoColeta>(
-      titulo: 'Gerenciar pontos',
-      rotuloBusca: 'Nome do ponto',
-      buscar: (nome, pagina) async {
-        final r = await PontoColetaService()
-            .listar(nome: nome, pagina: pagina);
-        return Pagina(r.conteudo, r.paginaAtual, r.totalPaginas);
-      },
+    return PontosPage(
       novo: () => _editar(context),
-      item: (p, recarregar) => Card(
-        child: ListTile(
-          title: Text(p.nome),
-          // botões embaixo para o nome não ficar espremido no celular
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-            '${p.bairro} - ${p.municipio}/${p.uf}\n'
-            '${p.situacao == 'ATIVO' ? 'Ativo' : 'Inativo'}',
+      // "Materiais aceitos" já faz parte do card
+      acoes: (p, recarregar) => Row(
+        children: [
+          IconButton(
+            tooltip: 'Editar',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () async {
+              if (await _editar(context, p)) recarregar();
+            },
           ),
-              Row(
-            children: [
-              IconButton(tooltip: 'Editar', icon: const Icon(Icons.edit_outlined), onPressed: () async {
-                if (await _editar(context, p)) recarregar();
-              }),
-              IconButton(
-                tooltip: 'Materiais aceitos',
-                icon: const Icon(Icons.recycling),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => MateriaisPontoPage(
-                      idPonto: p.idPonto,
-                      nomePonto: p.nome,
-                    ),
-                  ),
-                ),
+          IconButton(
+            tooltip: 'Operadores',
+            icon: const Icon(Icons.badge_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => OperadoresPage(idPonto: p.idPonto),
               ),
-              IconButton(
-                tooltip: 'Operadores',
-                icon: const Icon(Icons.badge_outlined),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => OperadoresPage(idPonto: p.idPonto),
-                  ),
-                ),
-              ),
-              Switch(
-                value: p.situacao == 'ATIVO',
-                onChanged: (_) => _alternar(context, p, recarregar),
-              ),
-            ],
+            ),
           ),
-            ],
+          const Spacer(),
+          Switch(
+            value: p.situacao == 'ATIVO',
+            onChanged: (_) => _alternar(context, p, recarregar),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:coleta_seletiva_front/features/pontos/models/ponto_coleta.dart';
 import 'package:coleta_seletiva_front/core/utils/telefone.dart';
 import 'package:coleta_seletiva_front/core/widgets/form_dialog.dart';
 import 'package:coleta_seletiva_front/features/pontos/pages/materiais_ponto_page.dart';
@@ -8,7 +9,11 @@ import 'package:coleta_seletiva_front/features/pontos/services/ponto_coleta_serv
 import 'package:coleta_seletiva_front/features/pontos/models/pagina_pontos.dart';
 
 class PontosPage extends StatefulWidget {
-  const PontosPage({super.key});
+  // preenchidos só na visão do administrador
+  final Widget Function(PontoColeta ponto, VoidCallback recarregar)? acoes;
+  final Future<bool> Function()? novo;
+
+  const PontosPage({super.key, this.acoes, this.novo});
 
   @override
   State<PontosPage> createState() => _PontosPageState();
@@ -25,13 +30,16 @@ class _PontosPageState extends State<PontosPage> {
   late final _materiais = MaterialService()
       .listar('', 0, soAtivos: true, tamanho: 100);
   int _paginaAtual = 0;
+  bool get _admin => widget.acoes != null;
+  // público vê só ativos; administrador começa vendo todos
+  late String? _situacao = _admin ? null : 'ATIVO';
   final int _tamanhoPagina = 20;
 
   @override
   void initState() {
     super.initState();
     _pontosFuture = _service.listar(
-      situacao: 'ATIVO',
+      situacao: _situacao,
       pagina: _paginaAtual,
       tamanho: _tamanhoPagina,
     );
@@ -44,7 +52,7 @@ class _PontosPageState extends State<PontosPage> {
         nome: _nomeController.text,
         municipio: _municipioController.text,
         bairro: _bairroController.text,
-        situacao: 'ATIVO',
+        situacao: _situacao,
         recolhimentoDomiciliar: _recolhimentoDomiciliar,
         idMaterial: _idMaterial,
         pagina: _paginaAtual,
@@ -61,7 +69,7 @@ class _PontosPageState extends State<PontosPage> {
         nome: _nomeController.text,
         municipio: _municipioController.text,
         bairro: _bairroController.text,
-        situacao: 'ATIVO',
+        situacao: _situacao,
         recolhimentoDomiciliar: _recolhimentoDomiciliar,
         idMaterial: _idMaterial,
         pagina: _paginaAtual,
@@ -76,6 +84,7 @@ class _PontosPageState extends State<PontosPage> {
     _bairroController.clear();
     _recolhimentoDomiciliar = null;
     _idMaterial = null;
+    _situacao = _admin ? null : 'ATIVO';
 
     _buscarPontos();
   }
@@ -83,7 +92,18 @@ class _PontosPageState extends State<PontosPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pontos de coleta')),
+      appBar: AppBar(
+        title: Text(_admin ? 'Gerenciar pontos' : 'Pontos de coleta'),
+      ),
+      floatingActionButton: widget.novo == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () async {
+                if (await widget.novo!()) _irParaPagina(_paginaAtual);
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Cadastrar'),
+            ),
       // filtros e resultados rolam juntos, como uma página só
       body: NestedScrollView(
         headerSliverBuilder: (context, _) => [
@@ -132,7 +152,7 @@ class _PontosPageState extends State<PontosPage> {
                 }
 
                 return ListView(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.fromLTRB(20, 20, 20, _admin ? 88 : 20),
                   children: [
                     ...pontos.map((ponto) {
                       return Card(
@@ -170,9 +190,11 @@ class _PontosPageState extends State<PontosPage> {
                                       color: AppTheme.secondaryColor,
                                       borderRadius: BorderRadius.circular(20),
                                     ),
-                                    child: const Text(
-                                      'Ativo',
-                                      style: TextStyle(
+                                    child: Text(
+                                      ponto.situacao == 'ATIVO'
+                                          ? 'Ativo'
+                                          : 'Inativo',
+                                      style: const TextStyle(
                                         color: AppTheme.primaryColor,
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
@@ -248,6 +270,11 @@ class _PontosPageState extends State<PontosPage> {
                                   ),
                                 ],
                               ),
+                              if (widget.acoes != null)
+                                widget.acoes!(
+                                  ponto,
+                                  () => _irParaPagina(_paginaAtual),
+                                ),
                             ],
                           ),
                         ),
@@ -360,6 +387,25 @@ class _PontosPageState extends State<PontosPage> {
             },
           ),
           const SizedBox(height: 12),
+          if (_admin) ...[
+            DropdownButtonFormField<String?>(
+              initialValue: _situacao,
+              decoration: const InputDecoration(
+                labelText: 'Situação',
+                prefixIcon: Icon(Icons.toggle_on_outlined),
+              ),
+              items: const [
+                DropdownMenuItem<String?>(value: null, child: Text('Todos')),
+                DropdownMenuItem<String?>(value: 'ATIVO', child: Text('Ativos')),
+                DropdownMenuItem<String?>(
+                  value: 'INATIVO',
+                  child: Text('Inativos'),
+                ),
+              ],
+              onChanged: (valor) => setState(() => _situacao = valor),
+            ),
+            const SizedBox(height: 12),
+          ],
           FutureBuilder(
             future: _materiais,
             builder: (context, snapshot) => DropdownButtonFormField<int?>(
