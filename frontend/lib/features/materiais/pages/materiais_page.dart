@@ -41,6 +41,39 @@ class MateriaisPage extends StatelessWidget {
     }
   }
 
+  Future<void> _excluir(
+    BuildContext context,
+    MaterialReciclavel m,
+    VoidCallback recarregar,
+  ) async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (dialogo) => AlertDialog(
+        title: const Text('Excluir material'),
+        content: Text('Excluir ${m.nome}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogo, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogo, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmou != true) return;
+    try {
+      await MaterialService().excluir(m.id);
+      recarregar();
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(mensagemErro(e))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListaPaginada<MaterialReciclavel>(
@@ -67,6 +100,11 @@ class MateriaisPage extends StatelessWidget {
                     IconButton(tooltip: 'Editar', icon: const Icon(Icons.edit_outlined), onPressed: () async {
                       if (await _editar(context, m)) recarregar();
                     }),
+                    IconButton(
+                      tooltip: 'Excluir material',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _excluir(context, m, recarregar),
+                    ),
                     Switch(
                       value: m.ativo,
                       onChanged: (_) => _alternar(context, m, recarregar),

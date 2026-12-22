@@ -23,6 +23,8 @@ class MaterialService {
       ? _dio.post('/materiais', data: dados)
       : _dio.put('/materiais/$id', data: dados);
 
+  Future<void> excluir(int id) => _dio.delete('/materiais/$id');
+
   Future<void> alterarSituacao(int id, String situacao) =>
       _dio.patch('/materiais/$id/situacao', data: {'situacao': situacao});
 }
