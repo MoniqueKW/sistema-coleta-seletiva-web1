@@ -1,3 +1,4 @@
+import 'package:coleta_seletiva_front/features/pontos/pages/materiais_ponto_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/network/api_client.dart';
 import 'package:coleta_seletiva_front/core/network/pagina.dart';
@@ -87,6 +88,19 @@ class AdminPontosPage extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              IconButton(
+                tooltip: 'Materiais aceitos',
+                icon: const Icon(Icons.recycling),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => MateriaisPontoPage(
+                      idPonto: p.idPonto,
+                      nomePonto: p.nome,
+                    ),
+                  ),
+                ),
+              ),
               IconButton(
                 tooltip: 'Operadores',
                 icon: const Icon(Icons.badge_outlined),

@@ -1,3 +1,5 @@
+import 'package:coleta_seletiva_front/features/pontos/pages/materiais_ponto_page.dart';
+import 'package:coleta_seletiva_front/features/materiais/services/material_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 import 'package:coleta_seletiva_front/features/pontos/services/ponto_coleta_service.dart';
@@ -17,6 +19,9 @@ class _PontosPageState extends State<PontosPage> {
   final TextEditingController _bairroController = TextEditingController();
   late Future<PaginaPontos> _pontosFuture;
   bool? _recolhimentoDomiciliar;
+  int? _idMaterial;
+  late final _materiais = MaterialService()
+      .listar('', 0, soAtivos: true, tamanho: 100);
   int _paginaAtual = 0;
   final int _tamanhoPagina = 20;
 
@@ -39,6 +44,7 @@ class _PontosPageState extends State<PontosPage> {
         bairro: _bairroController.text,
         situacao: 'ATIVO',
         recolhimentoDomiciliar: _recolhimentoDomiciliar,
+        idMaterial: _idMaterial,
         pagina: _paginaAtual,
         tamanho: _tamanhoPagina,
       );
@@ -55,6 +61,7 @@ class _PontosPageState extends State<PontosPage> {
         bairro: _bairroController.text,
         situacao: 'ATIVO',
         recolhimentoDomiciliar: _recolhimentoDomiciliar,
+        idMaterial: _idMaterial,
         pagina: _paginaAtual,
         tamanho: _tamanhoPagina,
       );
@@ -66,6 +73,7 @@ class _PontosPageState extends State<PontosPage> {
     _municipioController.clear();
     _bairroController.clear();
     _recolhimentoDomiciliar = null;
+    _idMaterial = null;
 
     _buscarPontos();
   }
@@ -76,7 +84,12 @@ class _PontosPageState extends State<PontosPage> {
       appBar: AppBar(title: const Text('Pontos de coleta')),
       body: Column(
         children: [
-          _buildFiltros(),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.45,
+            ),
+            child: SingleChildScrollView(child: _buildFiltros()),
+          ),
           Expanded(
             child: FutureBuilder<PaginaPontos>(
               future: _pontosFuture,
@@ -194,6 +207,19 @@ class _PontosPageState extends State<PontosPage> {
                                 const SizedBox(height: 10),
                                 _infoRow(Icons.phone_outlined, ponto.contato!),
                               ],
+                              TextButton.icon(
+                                onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => MateriaisPontoPage(
+                                      idPonto: ponto.idPonto,
+                                      nomePonto: ponto.nome,
+                                    ),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.recycling),
+                                label: const Text('Materiais aceitos'),
+                              ),
                               const SizedBox(height: 16),
                               const Divider(color: Color(0xFFE4EBE6)),
                               const SizedBox(height: 10),
@@ -332,6 +358,27 @@ class _PontosPageState extends State<PontosPage> {
                 _recolhimentoDomiciliar = valor;
               });
             },
+          ),
+          const SizedBox(height: 12),
+          FutureBuilder(
+            future: _materiais,
+            builder: (context, snapshot) => DropdownButtonFormField<int?>(
+              initialValue: _idMaterial,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Material aceito',
+                prefixIcon: Icon(Icons.recycling),
+              ),
+              items: [
+                const DropdownMenuItem<int?>(
+                  value: null,
+                  child: Text('Todos os materiais'),
+                ),
+                for (final m in snapshot.data?.itens ?? [])
+                  DropdownMenuItem<int?>(value: m.id, child: Text(m.nome)),
+              ],
+              onChanged: (valor) => setState(() => _idMaterial = valor),
+            ),
           ),
           const SizedBox(height: 12),
           Row(

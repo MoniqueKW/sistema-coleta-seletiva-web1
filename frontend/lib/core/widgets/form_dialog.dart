@@ -9,6 +9,7 @@ class Campo {
   final bool obrigatorio;
   final int max;
   final bool simNao; // valor "true" ou "false"
+  final Map<String, String>? opcoes; // valor -> texto da lista
 
   const Campo(
     this.chave,
@@ -17,6 +18,7 @@ class Campo {
     this.inicial,
     this.obrigatorio = true,
     this.simNao = false,
+    this.opcoes,
   });
 }
 
@@ -103,7 +105,22 @@ class _FormDialogState extends State<_FormDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final c in widget.campos)
-                  if (c.simNao)
+                  if (c.opcoes != null)
+                    DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: c.rotulo,
+                        errorText: _errosApi[c.chave]?.toString(),
+                      ),
+                      items: [
+                        for (final o in c.opcoes!.entries)
+                          DropdownMenuItem(value: o.key, child: Text(o.value)),
+                      ],
+                      onChanged: (v) => _controllers[c.chave]!.text = v ?? '',
+                      validator: (v) =>
+                          v == null ? 'Campo obrigatório' : null,
+                    )
+                  else if (c.simNao)
                     SwitchListTile(
                       title: Text(c.rotulo),
                       value: _controllers[c.chave]!.text == 'true',
