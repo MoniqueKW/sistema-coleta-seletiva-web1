@@ -36,7 +36,15 @@ class HomePage extends StatelessWidget {
             () async {
           try {
             final m = await MoradorService().buscar(sessao.id!);
-            if (context.mounted) await editarMorador(context, m);
+            if (!context.mounted || !await editarMorador(context, m)) return;
+            final novo = await MoradorService().buscar(sessao.id!);
+            if (!context.mounted) return;
+            // recria a home para mostrar o nome atualizado
+            Sessao.entrar(
+              context,
+              Sessao(Perfil.morador, novo.nome, id: novo.id),
+              const HomePage(),
+            );
           } catch (e) {
             if (!context.mounted) return;
             ScaffoldMessenger.of(context)

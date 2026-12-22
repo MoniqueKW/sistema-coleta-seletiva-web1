@@ -207,7 +207,10 @@ class _PontosPageState extends State<PontosPage> {
                                 const SizedBox(height: 10),
                                 _infoRow(Icons.phone_outlined, ponto.contato!),
                               ],
-                              TextButton.icon(
+                              // compensa o recuo do botão para o ícone alinhar com os de cima
+                              Transform.translate(
+                                offset: const Offset(-12, 0),
+                                child: TextButton.icon(
                                 onPressed: () => Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -219,6 +222,7 @@ class _PontosPageState extends State<PontosPage> {
                                 ),
                                 icon: const Icon(Icons.recycling),
                                 label: const Text('Materiais aceitos'),
+                              ),
                               ),
                               const SizedBox(height: 16),
                               const Divider(color: Color(0xFFE4EBE6)),
