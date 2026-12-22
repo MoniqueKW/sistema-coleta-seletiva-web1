@@ -15,10 +15,13 @@ public interface OperadorRepository extends JpaRepository<Operador, Integer> {
     //Busca parcial pelo nome, sem diferenciar maiúsculas, minúsculas nem acentos.
     @Query("select o from Operador o where locate(function('unaccent', lower(:nome)), function('unaccent', lower(o.nome))) > 0")
     Page<Operador> findByNomeContainingIgnoreCase(@Param("nome") String nome, Pageable pageable);
+
     Optional<Operador> findByEmail(String email);
+
     //Busca parcial pelo nome, sem diferenciar maiúsculas, minúsculas nem acentos.
     @Query("select o from Operador o where o.pontoColeta.id = :idPonto and locate(function('unaccent', lower(:nome)), function('unaccent', lower(o.nome))) > 0")
     Page<Operador> findByPontoColeta_IdAndNomeContainingIgnoreCase(@Param("idPonto") Integer idPonto, @Param("nome") String nome, Pageable pageable);
+    
     Page<Operador> findByPontoColeta_Id(Integer idPonto, Pageable pageable);
     boolean existsByEmail(String email);
 }

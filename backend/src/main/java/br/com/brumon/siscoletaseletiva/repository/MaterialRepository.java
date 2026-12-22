@@ -14,6 +14,7 @@ public interface MaterialRepository extends JpaRepository<Material, Integer> {
     //Busca parcial pelo nome, sem diferenciar maiúsculas, minúsculas nem acentos.
     @Query("select m from Material m where locate(function('unaccent', lower(:nome)), function('unaccent', lower(m.nome))) > 0")
     Page<Material> findByNomeContainingIgnoreCase(@Param("nome") String nome, Pageable pageable);
+    
     Page<Material> findBySituacao(SituacaoMaterial situacao, Pageable pageable);
     boolean existsByNomeIgnoreCase(String nome);
 }
