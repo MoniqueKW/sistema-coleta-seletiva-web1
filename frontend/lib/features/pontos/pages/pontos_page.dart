@@ -1,0 +1,373 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
+import 'package:coleta_seletiva_front/features/pontos/services/ponto_coleta_service.dart';
+import 'package:coleta_seletiva_front/features/pontos/models/pagina_pontos.dart';
+
+class PontosPage extends StatefulWidget {
+  const PontosPage({super.key});
+
+  @override
+  State<PontosPage> createState() => _PontosPageState();
+}
+
+class _PontosPageState extends State<PontosPage> {
+  final PontoColetaService _service = PontoColetaService();
+  final TextEditingController _nomeController = TextEditingController();
+  final TextEditingController _municipioController = TextEditingController();
+  final TextEditingController _bairroController = TextEditingController();
+  late Future<PaginaPontos> _pontosFuture;
+  bool? _recolhimentoDomiciliar;
+  int _paginaAtual = 0;
+  final int _tamanhoPagina = 20;
+
+  @override
+  void initState() {
+    super.initState();
+    _pontosFuture = _service.listar(
+      situacao: 'ATIVO',
+      pagina: _paginaAtual,
+      tamanho: _tamanhoPagina,
+    );
+  }
+
+  void _buscarPontos() {
+    _paginaAtual = 0;
+    setState(() {
+      _pontosFuture = _service.listar(
+        nome: _nomeController.text,
+        municipio: _municipioController.text,
+        bairro: _bairroController.text,
+        situacao: 'ATIVO',
+        recolhimentoDomiciliar: _recolhimentoDomiciliar,
+        pagina: _paginaAtual,
+        tamanho: _tamanhoPagina,
+      );
+    });
+  }
+
+  void _irParaPagina(int pagina) {
+    setState(() {
+      _paginaAtual = pagina;
+
+      _pontosFuture = _service.listar(
+        nome: _nomeController.text,
+        municipio: _municipioController.text,
+        bairro: _bairroController.text,
+        situacao: 'ATIVO',
+        recolhimentoDomiciliar: _recolhimentoDomiciliar,
+        pagina: _paginaAtual,
+        tamanho: _tamanhoPagina,
+      );
+    });
+  }
+
+  void _limparFiltros() {
+    _nomeController.clear();
+    _municipioController.clear();
+    _bairroController.clear();
+    _recolhimentoDomiciliar = null;
+
+    _buscarPontos();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pontos de coleta')),
+      body: Column(
+        children: [
+          _buildFiltros(),
+          Expanded(
+            child: FutureBuilder<PaginaPontos>(
+              future: _pontosFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 48,
+                            color: Colors.red,
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Não foi possível carregar os pontos de coleta.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: _buscarPontos,
+                            child: const Text('Tentar novamente'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                final pagina = snapshot.data!;
+                final pontos = pagina.conteudo;
+                if (pontos.isEmpty) {
+                  return const Center(
+                    child: Text('Nenhum ponto de coleta encontrado.'),
+                  );
+                }
+
+                return ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    ...pontos.map((ponto) {
+                      return Card(
+                        elevation: 1,
+                        color: Colors.white,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: const BorderSide(color: Color(0xFFE4EBE6)),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      ponto.nome,
+                                      style: const TextStyle(
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.darkGreen,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.secondaryColor,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Text(
+                                      'Ativo',
+                                      style: TextStyle(
+                                        color: AppTheme.primaryColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 18),
+                              _infoRow(
+                                Icons.location_on_outlined,
+                                '${ponto.logradouro}, ${ponto.numero}'
+                                '${ponto.complemento != null ? ', ${ponto.complemento}' : ''}',
+                              ),
+                              const SizedBox(height: 10),
+                              _infoRow(
+                                Icons.location_city_outlined,
+                                '${ponto.bairro} - ${ponto.municipio}/${ponto.uf}',
+                              ),
+                              const SizedBox(height: 10),
+                              _infoRow(
+                                Icons.markunread_mailbox_outlined,
+                                'CEP: ${ponto.cep}',
+                              ),
+                              if (ponto.horarios != null) ...[
+                                const SizedBox(height: 10),
+                                _infoRow(Icons.access_time, ponto.horarios!),
+                              ],
+                              if (ponto.contato != null) ...[
+                                const SizedBox(height: 10),
+                                _infoRow(Icons.phone_outlined, ponto.contato!),
+                              ],
+                              const SizedBox(height: 16),
+                              const Divider(color: Color(0xFFE4EBE6)),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Icon(
+                                    ponto.recolhimentoDomiciliar
+                                        ? Icons.check_circle_outline
+                                        : Icons.info_outline,
+                                    color: AppTheme.primaryColor,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      ponto.recolhimentoDomiciliar
+                                          ? 'Realiza recolhimento domiciliar'
+                                          : 'Não realiza recolhimento domiciliar',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppTheme.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+
+                    const SizedBox(height: 8),
+
+                    // Controles de paginação
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          onPressed: pagina.primeira
+                              ? null
+                              : () => _irParaPagina(_paginaAtual - 1),
+                          icon: const Icon(Icons.chevron_left),
+                          color: AppTheme.primaryColor,
+                        ),
+                        Text(
+                          'Página ${pagina.paginaAtual + 1} de ${pagina.totalPaginas}',
+                          style: const TextStyle(
+                            color: AppTheme.darkGreen,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: pagina.ultima
+                              ? null
+                              : () => _irParaPagina(_paginaAtual + 1),
+                          icon: const Icon(Icons.chevron_right),
+                          color: AppTheme.primaryColor,
+                        ),
+                      ],
+                    ),
+
+                    Center(
+                      child: Text(
+                        '${pagina.totalElementos} pontos encontrados',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFiltros() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+      child: Column(
+        children: [
+          TextField(
+            controller: _nomeController,
+            decoration: const InputDecoration(
+              labelText: 'Nome do ponto de coleta',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onSubmitted: (_) => _buscarPontos(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _municipioController,
+            decoration: const InputDecoration(
+              labelText: 'Município',
+              prefixIcon: Icon(Icons.location_city_outlined),
+            ),
+            onSubmitted: (_) => _buscarPontos(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _bairroController,
+            decoration: const InputDecoration(
+              labelText: 'Bairro',
+              prefixIcon: Icon(Icons.map_outlined),
+            ),
+            onSubmitted: (_) => _buscarPontos(),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<bool?>(
+            initialValue: _recolhimentoDomiciliar,
+            decoration: const InputDecoration(
+              labelText: 'Recolhimento domiciliar',
+              prefixIcon: Icon(Icons.local_shipping_outlined),
+            ),
+            items: const [
+              DropdownMenuItem<bool?>(
+                value: null,
+                child: Text('Todos os pontos'),
+              ),
+              DropdownMenuItem<bool?>(
+                value: true,
+                child: Text('Realiza recolhimento'),
+              ),
+              DropdownMenuItem<bool?>(
+                value: false,
+                child: Text('Não realiza recolhimento'),
+              ),
+            ],
+            onChanged: (valor) {
+              setState(() {
+                _recolhimentoDomiciliar = valor;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: _buscarPontos,
+                  icon: const Icon(Icons.search),
+                  label: const Text('Pesquisar'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              OutlinedButton(
+                onPressed: _limparFiltros,
+                child: const Text('Limpar'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String texto) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 19, color: AppTheme.textSecondary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            texto,
+            style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+          ),
+        ),
+      ],
+    );
+  }
+}
