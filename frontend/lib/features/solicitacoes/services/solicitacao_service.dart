@@ -60,12 +60,14 @@ class SolicitacaoService {
   }
 
   Future<Pagina<Solicitacao>> listar({
-    required int idMorador,
+    int? idMorador,
+    int? idPonto,
     String? situacao,
     int pagina = 0,
   }) async {
     final r = await _dio.get('/solicitacoes', queryParameters: {
-      'idMorador': idMorador,
+      if (idMorador != null) 'idMorador': idMorador,
+      if (idPonto != null) 'idPonto': idPonto,
       if (situacao != null) 'situacao': situacao,
       'page': pagina,
       'size': 20,
@@ -88,8 +90,65 @@ class SolicitacaoService {
     return r.data['content'] as List;
   }
 
-  Future<void> cancelar(int id, String motivo) => _dio.patch(
-        '/solicitacoes/$id/cancelar',
-        queryParameters: {'motivo': motivo},
+  Future<void> cancelar(int id, String motivo, {int? idOperador}) =>
+      _acao(id, 'cancelar', {
+        'motivo': motivo,
+        if (idOperador != null) 'idOperador': idOperador,
+      });
+
+  Future<void> agendar(int id, int idOperador, DateTime data) => _acao(
+        id,
+        'agendar',
+        {'idOperador': idOperador},
+        {'dataAgendamento': data.toUtc().toIso8601String()},
+      );
+
+  Future<void> recusar(int id, int idOperador, String motivo) =>
+      _acao(id, 'recusar', {'idOperador': idOperador, 'motivo': motivo});
+
+  Future<void> iniciar(int id, int idOperador) =>
+      _acao(id, 'iniciar-recolhimento', {'idOperador': idOperador});
+
+  Future<void> reagendar(
+    int id,
+    int idOperador,
+    DateTime data,
+    String motivo,
+    String infoTentativa,
+  ) =>
+      _acao(
+        id,
+        'reagendar',
+        {
+          'idOperador': idOperador,
+          'motivo': motivo,
+          'infoTentativa': infoTentativa,
+        },
+        {'dataAgendamento': data.toUtc().toIso8601String()},
+      );
+
+  /// quantidades: idMaterial -> quantidade efetiva
+  Future<void> concluir(
+    int id,
+    int idOperador,
+    Map<int, num> quantidades,
+  ) =>
+      _acao(id, 'concluir', {'idOperador': idOperador}, {
+        'itens': [
+          for (final q in quantidades.entries)
+            {'idMaterial': q.key, 'quantidadeEfetiva': q.value},
+        ],
+      });
+
+  Future<void> _acao(
+    int id,
+    String acao,
+    Map<String, dynamic> parametros, [
+    Object? corpo,
+  ]) =>
+      _dio.patch(
+        '/solicitacoes/$id/$acao',
+        queryParameters: parametros,
+        data: corpo,
       );
 }

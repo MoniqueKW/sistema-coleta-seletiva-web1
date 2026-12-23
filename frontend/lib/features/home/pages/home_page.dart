@@ -63,7 +63,15 @@ class HomePage extends StatelessWidget {
           }
         }),
       ],
-      Perfil.operador => [pontos, materiais],
+      Perfil.operador => [
+        card('Solicitações do ponto', 'Agende e execute coletas.',
+            Icons.assignment_outlined, () {
+          abrir(MinhasSolicitacoesPage.doPonto(
+              idPonto: sessao.idPonto!, idOperador: sessao.id!));
+        }),
+        pontos,
+        materiais,
+      ],
       Perfil.admin => [
         card('Pontos de coleta', 'Pontos e operadores.',
             Icons.location_on_outlined, () => abrir(const AdminPontosPage())),

@@ -5,9 +5,19 @@ import 'package:coleta_seletiva_front/features/solicitacoes/pages/detalhe_solici
 import 'package:coleta_seletiva_front/features/solicitacoes/services/solicitacao_service.dart';
 
 class MinhasSolicitacoesPage extends StatefulWidget {
-  final int idMorador;
+  final int? idMorador;
+  final int? idPonto; // só na visão do operador
+  final int? idOperador;
 
-  const MinhasSolicitacoesPage({super.key, required this.idMorador});
+  const MinhasSolicitacoesPage({super.key, required int this.idMorador})
+      : idPonto = null,
+        idOperador = null;
+
+  const MinhasSolicitacoesPage.doPonto({
+    super.key,
+    required int this.idPonto,
+    required int this.idOperador,
+  }) : idMorador = null;
 
   @override
   State<MinhasSolicitacoesPage> createState() => _MinhasSolicitacoesPageState();
@@ -19,7 +29,9 @@ class _MinhasSolicitacoesPageState extends State<MinhasSolicitacoesPage> {
   @override
   Widget build(BuildContext context) {
     return ListaPaginada<Solicitacao>(
-      titulo: 'Minhas solicitações',
+      titulo: widget.idPonto == null
+          ? 'Minhas solicitações'
+          : 'Solicitações do ponto',
       filtro: (recarregar) => DropdownButtonFormField<String?>(
         initialValue: _situacao,
         decoration: const InputDecoration(labelText: 'Situação'),
@@ -35,6 +47,7 @@ class _MinhasSolicitacoesPageState extends State<MinhasSolicitacoesPage> {
       ),
       buscar: (_, pagina) => SolicitacaoService().listar(
         idMorador: widget.idMorador,
+        idPonto: widget.idPonto,
         situacao: _situacao,
         pagina: pagina,
       ),
@@ -47,7 +60,10 @@ class _MinhasSolicitacoesPageState extends State<MinhasSolicitacoesPage> {
             await Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => DetalheSolicitacaoPage(id: s.id),
+                builder: (_) => DetalheSolicitacaoPage(
+                  id: s.id,
+                  idOperador: widget.idOperador,
+                ),
               ),
             );
             // a situação pode ter mudado no detalhe
