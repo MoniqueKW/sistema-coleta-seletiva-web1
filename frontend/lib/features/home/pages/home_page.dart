@@ -1,4 +1,5 @@
 import 'package:coleta_seletiva_front/core/network/pagina.dart';
+import 'package:coleta_seletiva_front/features/solicitacoes/pages/criar_solicitacao_page.dart';
 import 'package:coleta_seletiva_front/core/session/sessao.dart';
 import 'package:coleta_seletiva_front/features/moradores/pages/enderecos_page.dart';
 import 'package:coleta_seletiva_front/features/moradores/services/morador_service.dart';
@@ -29,6 +30,11 @@ class HomePage extends StatelessWidget {
       Perfil.morador => [
         pontos,
         materiais,
+        card('Solicitar recolhimento', 'Peça a coleta no seu endereço.',
+            Icons.local_shipping_outlined, () {
+          abrir(CriarSolicitacaoPage(
+              idMorador: sessao.id!, nomeMorador: sessao.nome));
+        }),
         card('Meus endereços', 'Cadastre e edite.', Icons.home_outlined, () {
           abrir(EnderecosPage(idMorador: sessao.id!, nomeMorador: sessao.nome));
         }),
