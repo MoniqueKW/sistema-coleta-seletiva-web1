@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:coleta_seletiva_front/core/network/api_client.dart';
+import 'package:coleta_seletiva_front/core/network/pagina.dart';
+import 'package:coleta_seletiva_front/features/solicitacoes/models/solicitacao.dart';
 
 /// Material aceito pelo ponto, já com a unidade do cadastro do material.
 typedef MaterialDoPonto = ({
@@ -56,4 +58,38 @@ class SolicitacaoService {
     });
     return resposta.data['protocoloUnico'] as String;
   }
+
+  Future<Pagina<Solicitacao>> listar({
+    required int idMorador,
+    String? situacao,
+    int pagina = 0,
+  }) async {
+    final r = await _dio.get('/solicitacoes', queryParameters: {
+      'idMorador': idMorador,
+      if (situacao != null) 'situacao': situacao,
+      'page': pagina,
+      'size': 20,
+      'sort': 'dataCriacao,desc',
+    });
+    return Pagina.fromJson(r.data, Solicitacao.fromJson);
+  }
+
+  Future<Solicitacao> buscar(int id) async => Solicitacao.fromJson(
+      Map<String, dynamic>.from((await _dio.get('/solicitacoes/$id')).data));
+
+  Future<String> nomeDoPonto(int idPonto) async =>
+      (await _dio.get('/pontos/$idPonto')).data['nome'] as String;
+
+  Future<List> historico(int idSolicitacao) async {
+    final r = await _dio.get('/historicos', queryParameters: {
+      'idSolicitacao': idSolicitacao,
+      'size': 100,
+    });
+    return r.data['content'] as List;
+  }
+
+  Future<void> cancelar(int id, String motivo) => _dio.patch(
+        '/solicitacoes/$id/cancelar',
+        queryParameters: {'motivo': motivo},
+      );
 }

@@ -7,6 +7,7 @@ class ListaPaginada<T> extends StatefulWidget {
   final Future<Pagina<T>> Function(String busca, int pagina) buscar;
   final Widget Function(T item, VoidCallback recarregar) item;
   final Future<bool> Function()? novo; // null: sem botão de cadastro
+  final Widget Function(VoidCallback recarregar)? filtro;
 
   const ListaPaginada({
     super.key,
@@ -15,6 +16,7 @@ class ListaPaginada<T> extends StatefulWidget {
     required this.buscar,
     required this.item,
     this.novo,
+    this.filtro,
   });
 
   @override
@@ -72,6 +74,11 @@ class _ListaPaginadaState<T> extends State<ListaPaginada<T>> {
                 ),
                 onSubmitted: (_) => _carregar(0),
               ),
+            ),
+          if (widget.filtro != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              child: widget.filtro!(() => _carregar(0)),
             ),
           Expanded(
             child: FutureBuilder<Pagina<T>>(
