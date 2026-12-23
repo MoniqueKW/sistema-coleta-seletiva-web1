@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/network/pagina.dart';
+import 'package:coleta_seletiva_front/core/session/sessao.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/models/solicitacao.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/services/solicitacao_service.dart';
@@ -177,7 +178,8 @@ class _DetalheSolicitacaoPageState extends State<DetalheSolicitacaoPage> {
                         idOperador: widget.idOperador!,
                         aoMudar: _recarregar,
                       ),
-                    if (s.podeCancelar)
+                    // o administrador só consulta
+                    if (s.podeCancelar && !Sessao.admin)
                       OutlinedButton(
                         onPressed: _cancelando ? null : _cancelar,
                         child: const Text('Cancelar solicitação'),
