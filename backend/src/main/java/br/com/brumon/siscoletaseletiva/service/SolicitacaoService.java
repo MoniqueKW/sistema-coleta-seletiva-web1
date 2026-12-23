@@ -106,9 +106,11 @@ public class SolicitacaoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Morador não encontrado"));
         Endereco enderecoMorador = repEndereco.findById(solicitacaodto.idEndereco())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Endereço não encontrado"));
-        if(!repEndereco.existsByMorador_Id(morador.getId())) {
+        //if(!repEndereco.existsByMorador_Id(morador.getId())) {
+        if(!enderecoMorador.getMorador().getId().equals(morador.getId())) {
             throw new RegraNegocioException("Endereço não encontrado para o morador");
         }
+
         PontoColeta ponto = repPonto.findById(solicitacaodto.idPonto())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Ponto de coleta não encontrado"));
         if (ponto.getSituacao() != SituacaoPonto.ATIVO) {
