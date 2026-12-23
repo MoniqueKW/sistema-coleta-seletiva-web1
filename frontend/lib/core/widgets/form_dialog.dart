@@ -11,6 +11,7 @@ class Campo {
   final int max;
   final bool simNao; // valor "true" ou "false"
   final Map<String, String>? opcoes; // valor -> texto da lista
+  final String? Function(String texto)? validar; // regra extra
 
   const Campo(
     this.chave,
@@ -20,6 +21,7 @@ class Campo {
     this.obrigatorio = true,
     this.simNao = false,
     this.opcoes,
+    this.validar,
   });
 }
 
@@ -168,7 +170,7 @@ class _FormDialogState extends State<_FormDialog> {
                         if (c.chave == 'cep' && texto.length != 8) {
                           return 'Informe os 8 números';
                         }
-                        return null;
+                        return c.validar?.call(texto);
                       },
                     ),
                   ),

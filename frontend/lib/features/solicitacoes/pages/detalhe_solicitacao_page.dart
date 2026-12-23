@@ -3,13 +3,15 @@ import 'package:coleta_seletiva_front/core/network/pagina.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/models/solicitacao.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/services/solicitacao_service.dart';
+import 'package:coleta_seletiva_front/features/solicitacoes/widgets/acoes_operador.dart';
 
 typedef _Detalhe = ({Solicitacao solicitacao, String ponto, List historico});
 
 class DetalheSolicitacaoPage extends StatefulWidget {
   final int id;
+  final int? idOperador; // preenchido só na visão do operador
 
-  const DetalheSolicitacaoPage({super.key, required this.id});
+  const DetalheSolicitacaoPage({super.key, required this.id, this.idOperador});
 
   @override
   State<DetalheSolicitacaoPage> createState() => _DetalheSolicitacaoPageState();
@@ -70,7 +72,11 @@ class _DetalheSolicitacaoPageState extends State<DetalheSolicitacaoPage> {
 
     setState(() => _cancelando = true);
     try {
-      await _service.cancelar(widget.id, motivo);
+      await _service.cancelar(
+        widget.id,
+        motivo,
+        idOperador: widget.idOperador,
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -165,6 +171,12 @@ class _DetalheSolicitacaoPageState extends State<DetalheSolicitacaoPage> {
                     _secao('Materiais', [for (final i in s.itens) _item(i)]),
                     _secao('Histórico',
                         [for (final h in d.historico) _evento(h)]),
+                    if (widget.idOperador != null)
+                      AcoesOperador(
+                        solicitacao: s,
+                        idOperador: widget.idOperador!,
+                        aoMudar: _recarregar,
+                      ),
                     if (s.podeCancelar)
                       OutlinedButton(
                         onPressed: _cancelando ? null : _cancelar,
