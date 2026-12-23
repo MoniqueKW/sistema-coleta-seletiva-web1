@@ -63,12 +63,22 @@ class SolicitacaoService {
     int? idMorador,
     int? idPonto,
     String? situacao,
+    DateTime? inicio,
+    DateTime? fim,
     int pagina = 0,
   }) async {
     final r = await _dio.get('/solicitacoes', queryParameters: {
       if (idMorador != null) 'idMorador': idMorador,
       if (idPonto != null) 'idPonto': idPonto,
       if (situacao != null) 'situacao': situacao,
+      // o backend só filtra o período com as duas datas
+      if (inicio != null && fim != null) ...{
+        'dataInicio': inicio.toUtc().toIso8601String(),
+        // inclui o último dia inteiro
+        'dataFim': DateTime(fim.year, fim.month, fim.day, 23, 59, 59)
+            .toUtc()
+            .toIso8601String(),
+      },
       'page': pagina,
       'size': 20,
       'sort': 'dataCriacao,desc',
