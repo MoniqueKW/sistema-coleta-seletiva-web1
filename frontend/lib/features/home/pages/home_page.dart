@@ -1,4 +1,5 @@
 import 'package:coleta_seletiva_front/core/network/pagina.dart';
+import 'package:coleta_seletiva_front/features/resumo/pages/resumo_page.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/pages/criar_solicitacao_page.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/pages/minhas_solicitacoes_page.dart';
 import 'package:coleta_seletiva_front/core/session/sessao.dart';
@@ -78,6 +79,8 @@ class HomePage extends StatelessWidget {
         materiais,
         card('Moradores', 'Consulte os cadastros.', Icons.people_outline,
             () => abrir(const MoradoresPage())),
+        card('Resumo gerencial', 'Totais de coleta.',
+            Icons.bar_chart, () => abrir(const ResumoPage())),
       ],
     };
   }
