@@ -6,16 +6,19 @@ import 'package:coleta_seletiva_front/features/moradores/pages/enderecos_page.da
 import 'package:coleta_seletiva_front/features/moradores/services/morador_service.dart';
 import 'package:coleta_seletiva_front/features/pontos/models/ponto_coleta.dart';
 import 'package:coleta_seletiva_front/features/pontos/services/ponto_coleta_service.dart';
+import 'package:coleta_seletiva_front/features/solicitacoes/models/solicitacao.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/services/solicitacao_service.dart';
 
 class CriarSolicitacaoPage extends StatefulWidget {
   final int idMorador;
   final String nomeMorador;
+  final Solicitacao? editar; // null: nova solicitação
 
   const CriarSolicitacaoPage({
     super.key,
     required this.idMorador,
     required this.nomeMorador,
+    this.editar,
   });
 
   @override
@@ -75,6 +78,7 @@ class _CriarSolicitacaoPageState extends State<CriarSolicitacaoPage> {
         _enderecos = enderecos.itens;
         _carregando = false;
       });
+      await _preencher();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -82,6 +86,24 @@ class _CriarSolicitacaoPageState extends State<CriarSolicitacaoPage> {
         _carregando = false;
       });
     }
+  }
+
+  /// Na edição, começa com o que já foi solicitado.
+  Future<void> _preencher() async {
+    final s = widget.editar;
+    if (s == null || _idPonto != null) return;
+    _observacoes.text = s.observacoes ?? '';
+    // o ponto pode ter deixado de fazer recolhimento
+    if (!_pontos.any((p) => p.idPonto == s.idPonto)) return;
+    await _escolherPonto(s.idPonto);
+    if (!mounted) return;
+    setState(() {
+      for (final i in s.itens) {
+        _quantidades
+            .putIfAbsent(i['idMaterial'], () => TextEditingController())
+            .text = '${i['quantidadeEstimada']}';
+      }
+    });
   }
 
   Future<void> _escolherPonto(int? idPonto) async {
@@ -151,6 +173,19 @@ class _CriarSolicitacaoPageState extends State<CriarSolicitacaoPage> {
     setState(() => _enviando = true);
     try {
       final observacoes = _observacoes.text.trim();
+      final s = widget.editar;
+      if (s != null) {
+        await _service.editar(
+          s.id,
+          versao: s.versao,
+          idPonto: _idPonto!,
+          idEndereco: _idEndereco,
+          observacoes: observacoes,
+          quantidades: quantidades,
+        );
+        if (mounted) Navigator.pop(context);
+        return;
+      }
       final protocolo = await _service.criar(
         idMorador: widget.idMorador,
         idPonto: _idPonto!,
@@ -270,8 +305,15 @@ class _CriarSolicitacaoPageState extends State<CriarSolicitacaoPage> {
                   DropdownButtonFormField<int>(
                     initialValue: _idEndereco,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                        labelText: 'Endereço do recolhimento *'),
+                    decoration: InputDecoration(
+                      labelText: widget.editar == null
+                          ? 'Endereço do recolhimento *'
+                          : 'Trocar endereço',
+                      helperText: widget.editar == null
+                          ? null
+                          : 'Atual:\n${widget.editar!.endereco}',
+                      helperMaxLines: 4,
+                    ),
                     items: [
                       for (final e in _enderecos)
                         DropdownMenuItem(
@@ -283,7 +325,9 @@ class _CriarSolicitacaoPageState extends State<CriarSolicitacaoPage> {
                         ),
                     ],
                     onChanged: (v) => _idEndereco = v,
-                    validator: (v) => v == null ? 'Escolha um endereço' : null,
+                    validator: (v) => v == null && widget.editar == null
+                        ? 'Escolha um endereço'
+                        : null,
                   ),
                 _secao('Materiais'),
                 if (_idPonto == null)
@@ -320,7 +364,11 @@ class _CriarSolicitacaoPageState extends State<CriarSolicitacaoPage> {
                   ),
                 ElevatedButton(
                   onPressed: _enviando ? null : _enviar,
-                  child: Text(_enviando ? 'Enviando...' : 'Enviar solicitação'),
+                  child: Text(_enviando
+                      ? 'Enviando...'
+                      : widget.editar == null
+                          ? 'Enviar solicitação'
+                          : 'Salvar alterações'),
                 ),
               ],
             ),
@@ -333,7 +381,11 @@ class _CriarSolicitacaoPageState extends State<CriarSolicitacaoPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Solicitar recolhimento')),
+      appBar: AppBar(
+        title: Text(widget.editar == null
+            ? 'Solicitar recolhimento'
+            : 'Editar solicitação'),
+      ),
       body: _carregando
           ? const Center(child: CircularProgressIndicator())
           : _erroCarga != null

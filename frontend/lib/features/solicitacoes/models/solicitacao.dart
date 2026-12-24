@@ -22,6 +22,8 @@ class Solicitacao {
   Solicitacao.fromJson(this._json);
 
   int get id => _json['id'];
+  int get idMorador => _json['idMorador'];
+  int get versao => _json['versao'];
   int get idPonto => _json['idPonto'];
   String get protocolo => _json['protocoloUnico'];
   String get situacao => _json['situacao'];

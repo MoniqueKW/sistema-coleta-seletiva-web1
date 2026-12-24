@@ -59,6 +59,27 @@ class SolicitacaoService {
     return resposta.data['protocoloUnico'] as String;
   }
 
+  /// Correção antes do agendamento (RN04). A versão evita sobrescrever
+  /// uma alteração feita por outra pessoa (RN06).
+  Future<void> editar(
+    int id, {
+    required int versao,
+    required int idPonto,
+    int? idEndereco, // null mantém o endereço atual
+    required String observacoes,
+    required Map<int, num> quantidades,
+  }) =>
+      _dio.patch('/solicitacoes/$id', data: {
+        'versao': versao,
+        'idPonto': idPonto,
+        if (idEndereco != null) 'idEndereco': idEndereco,
+        'observacoes': observacoes,
+        'itens': [
+          for (final q in quantidades.entries)
+            {'idMaterial': q.key, 'qtdEstimada': q.value},
+        ],
+      });
+
   Future<Pagina<Solicitacao>> listar({
     int? idMorador,
     int? idPonto,

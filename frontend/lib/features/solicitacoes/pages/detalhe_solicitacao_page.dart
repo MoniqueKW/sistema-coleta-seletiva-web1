@@ -3,6 +3,7 @@ import 'package:coleta_seletiva_front/core/network/pagina.dart';
 import 'package:coleta_seletiva_front/core/session/sessao.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/models/solicitacao.dart';
+import 'package:coleta_seletiva_front/features/solicitacoes/pages/criar_solicitacao_page.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/services/solicitacao_service.dart';
 import 'package:coleta_seletiva_front/features/solicitacoes/widgets/acoes_operador.dart';
 
@@ -35,6 +36,20 @@ class _DetalheSolicitacaoPageState extends State<DetalheSolicitacaoPage> {
   void _recarregar() => setState(() {
         _futuro = _carregar();
       });
+
+  Future<void> _editar(Solicitacao s) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CriarSolicitacaoPage(
+          idMorador: s.idMorador,
+          nomeMorador: Sessao.atual!.nome,
+          editar: s,
+        ),
+      ),
+    );
+    if (mounted) _recarregar();
+  }
 
   /// Pede o motivo (obrigatório) e confirma o cancelamento.
   Future<void> _cancelar() async {
@@ -177,6 +192,16 @@ class _DetalheSolicitacaoPageState extends State<DetalheSolicitacaoPage> {
                         solicitacao: s,
                         idOperador: widget.idOperador!,
                         aoMudar: _recarregar,
+                      ),
+                    // RN04: só o morador corrige, e antes do agendamento
+                    if (s.situacao == 'SOLICITADA' &&
+                        Sessao.atual?.perfil == Perfil.morador)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: ElevatedButton(
+                          onPressed: () => _editar(s),
+                          child: const Text('Editar solicitação'),
+                        ),
                       ),
                     // o administrador só consulta
                     if (s.podeCancelar && !Sessao.admin)
