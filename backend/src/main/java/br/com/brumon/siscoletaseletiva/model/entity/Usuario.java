@@ -23,6 +23,8 @@ public class Usuario {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PerfilUsuario perfil;
+    @Column(nullable = false)
+    private Boolean ativo = true;
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_morador", unique = true)
     private Morador morador;
