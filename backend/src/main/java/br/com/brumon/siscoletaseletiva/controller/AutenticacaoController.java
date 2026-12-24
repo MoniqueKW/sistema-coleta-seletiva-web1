@@ -14,7 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 @Tag(
         name = "Autenticação",
-        description = "Operações de cadastro e login dos usuários"
+        description = "Operações de cadastro e login dos usuários. Retorna o ID do tipo do Usuário, seja ele Morador," +
+                " Operador ou Adminitrador. Caso seja operador, também retornará o ID do ponto vinculado a ele."
 )
 @RestController
 @RequestMapping("/auth")
