@@ -1,7 +1,16 @@
 package br.com.brumon.siscoletaseletiva.service;
+
+import br.com.brumon.siscoletaseletiva.dto.request.CadastroMoradorRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.request.LoginRequestDTO;
+import br.com.brumon.siscoletaseletiva.dto.request.MoradorRequestDTO;
+import br.com.brumon.siscoletaseletiva.dto.response.CadastroMoradorResponseDTO;
 import br.com.brumon.siscoletaseletiva.dto.response.LoginResponseDTO;
+import br.com.brumon.siscoletaseletiva.dto.response.MoradorResponseDTO;
+import br.com.brumon.siscoletaseletiva.exception.RecursoDuplicadoException;
+import br.com.brumon.siscoletaseletiva.model.entity.Morador;
 import br.com.brumon.siscoletaseletiva.model.entity.Usuario;
+import br.com.brumon.siscoletaseletiva.model.enums.PerfilUsuario;
+import br.com.brumon.siscoletaseletiva.repository.MoradorRepository;
 import br.com.brumon.siscoletaseletiva.repository.UsuarioRepository;
 import br.com.brumon.siscoletaseletiva.security.JwtService;
 import org.springframework.http.HttpStatus;
@@ -10,19 +19,66 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Locale;
+
 @Service
 public class AutenticacaoService {
     private final UsuarioRepository usuarioRepository;
+    private final MoradorRepository moradorRepository;
+    private final MoradorService moradorService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+
     public AutenticacaoService(
             UsuarioRepository usuarioRepository,
+            MoradorRepository moradorRepository,
+            MoradorService moradorService,
             PasswordEncoder passwordEncoder,
             JwtService jwtService
     ) {
         this.usuarioRepository = usuarioRepository;
+        this.moradorRepository = moradorRepository;
+        this.moradorService = moradorService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+    }
+
+    @Transactional
+    public CadastroMoradorResponseDTO cadastrarMorador(
+            CadastroMoradorRequestDTO dto
+    ) {
+        String email = dto.email().trim().toLowerCase(Locale.ROOT);
+        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+            throw new RecursoDuplicadoException("Já existe uma conta com este e-mail.");
+        }
+        MoradorResponseDTO moradorCriado =
+                moradorService.salvarMorador(
+                        new MoradorRequestDTO(
+                                dto.nome(),
+                                email,
+                                dto.telefone()
+                        )
+                );
+        Morador morador = moradorRepository.findById(moradorCriado.id())
+                .orElseThrow(() -> new IllegalStateException(
+                        "Morador recém-cadastrado não foi encontrado."
+                ));
+        Usuario usuario = Usuario.builder()
+                .email(email)
+                .senha(passwordEncoder.encode(dto.senha()))
+                .perfil(PerfilUsuario.MORADOR)
+                .ativo(true)
+                .morador(morador)
+                .build();
+
+        Usuario usuarioSalvo = usuarioRepository.save(usuario);
+        return new CadastroMoradorResponseDTO(
+                usuarioSalvo.getId(),
+                morador.getId(),
+                morador.getNome(),
+                usuarioSalvo.getEmail(),
+                usuarioSalvo.getPerfil().name()
+        );
     }
 
     @Transactional(readOnly = true)
