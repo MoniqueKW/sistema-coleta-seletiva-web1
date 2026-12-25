@@ -2,14 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 enum Perfil { morador, operador, admin }
 
-/// Usuário fictício escolhido na entrada. Na autenticação, o login preenche isto.
+/// Usuário logado. Fica só em memória: recarregar a página pede o login de novo.
 class Sessao {
   final Perfil perfil;
   final String nome;
   final int? id; // idMorador ou idOperador
   final int? idPonto; // só operador
 
-  const Sessao(this.perfil, this.nome, {this.id, this.idPonto});
+  final String token;
+
+  const Sessao(
+    this.perfil,
+    this.nome, {
+    required this.token,
+    this.id,
+    this.idPonto,
+  });
 
   static Sessao? atual;
   static bool get admin => atual?.perfil == Perfil.admin;

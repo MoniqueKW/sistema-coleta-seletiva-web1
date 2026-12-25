@@ -5,7 +5,7 @@ import 'package:coleta_seletiva_front/features/solicitacoes/pages/minhas_solicit
 import 'package:coleta_seletiva_front/core/session/sessao.dart';
 import 'package:coleta_seletiva_front/features/moradores/pages/enderecos_page.dart';
 import 'package:coleta_seletiva_front/features/moradores/services/morador_service.dart';
-import 'package:coleta_seletiva_front/features/perfil/pages/perfil_page.dart';
+import 'package:coleta_seletiva_front/features/auth/pages/login_page.dart';
 import 'package:coleta_seletiva_front/features/pontos/pages/admin_pontos_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/theme/app_theme.dart';
@@ -54,7 +54,12 @@ class HomePage extends StatelessWidget {
             // recria a home para mostrar o nome atualizado
             Sessao.entrar(
               context,
-              Sessao(Perfil.morador, novo.nome, id: novo.id),
+              Sessao(
+                Perfil.morador,
+                novo.nome,
+                token: sessao.token,
+                id: novo.id,
+              ),
               const HomePage(),
             );
           } catch (e) {
@@ -94,9 +99,9 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(
         actions: [
           IconButton(
-            tooltip: 'Trocar perfil',
+            tooltip: 'Sair',
             icon: const Icon(Icons.logout),
-            onPressed: () => Sessao.entrar(context, Sessao.atual, const PerfilPage()),
+            onPressed: () => Sessao.entrar(context, null, const LoginPage()),
           ),
         ],
         title: const Text(
