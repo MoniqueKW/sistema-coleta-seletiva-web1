@@ -78,6 +78,14 @@ public class MoradorService {
             if (!morador.getEmail().equals(emailPadrao) && rep.existsByEmail(emailPadrao)) {
                 throw new RecursoDuplicadoException("Já existe um morador cadastrado com este e-mail.");
             }
+        // o login usa o e-mail da conta, que precisa acompanhar o do cadastro
+        usuarioRep.findByMorador_Id(id).ifPresent(conta -> {
+            if (!conta.getEmail().equalsIgnoreCase(emailPadrao)
+                    && usuarioRep.existsByEmailIgnoreCase(emailPadrao)) {
+                throw new RecursoDuplicadoException("Já existe uma conta com este e-mail.");
+            }
+            conta.setEmail(emailPadrao);
+        });
         String telefoneBruto = moradordto.telefone();
         String telefoneLimpo = null;
         if (telefoneBruto != null && !telefoneBruto.trim().isEmpty()) {

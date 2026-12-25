@@ -91,6 +91,14 @@ public class OperadorService {
         }
         PontoColeta ponto = pontoRep.findById(idPonto)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Ponto de coleta não encontrado"));
+        // o login usa o e-mail da conta, que precisa acompanhar o do cadastro
+        usuarioRep.findByOperador_Id(id).ifPresent(conta -> {
+            if (!conta.getEmail().equalsIgnoreCase(emailPadrao)
+                    && usuarioRep.existsByEmailIgnoreCase(emailPadrao)) {
+                throw new RecursoDuplicadoException("Já existe uma conta com este e-mail.");
+            }
+            conta.setEmail(emailPadrao);
+        });
         operador.setPontoColeta(ponto);
         operador.setNome(dto.nome());
         operador.setEmail(emailPadrao);
