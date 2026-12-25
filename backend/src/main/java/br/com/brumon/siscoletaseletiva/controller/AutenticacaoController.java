@@ -31,7 +31,8 @@ public class AutenticacaoController {
 
     @Operation(
             summary = "Cadastrar morador com acesso",
-            description = "Cadastra um novo morador e cria suas credenciais de acesso."
+            description = "Cadastra um novo morador e cria suas credenciais de acesso. " +
+                    "Deve ser restrito ao administrador."
     )
     @PostMapping("/cadastro/morador")
     public ResponseEntity<CadastroMoradorResponseDTO> cadastrarMorador(
