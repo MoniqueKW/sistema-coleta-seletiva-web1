@@ -1,22 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:coleta_seletiva_front/core/network/api_client.dart';
 import 'package:coleta_seletiva_front/core/network/pagina.dart';
-import 'package:coleta_seletiva_front/core/session/sessao.dart';
 import 'package:coleta_seletiva_front/core/widgets/form_dialog.dart';
 import 'package:coleta_seletiva_front/core/widgets/lista_paginada.dart';
-import 'package:coleta_seletiva_front/features/home/pages/home_page.dart';
+import 'package:coleta_seletiva_front/features/auth/services/auth_service.dart';
 
 typedef Operador = ({int id, String nome, String email});
 
 class OperadoresPage extends StatelessWidget {
   final int idPonto;
-  final bool selecionar;
 
-  const OperadoresPage({
-    super.key,
-    required this.idPonto,
-    this.selecionar = false,
-  });
+  const OperadoresPage({super.key, required this.idPonto});
 
   String get _url => '/pontos/$idPonto/operadores';
 
@@ -40,10 +34,11 @@ class OperadoresPage extends StatelessWidget {
       titulo: o == null ? 'Novo operador' : 'Editar operador',
       campos: [
         Campo('nome', 'Nome', 150, inicial: o?.nome),
-        Campo('email', 'E-mail', 255, inicial: o?.email),
+        Campo('email', 'E-mail', 150, inicial: o?.email),
+        if (o == null) const Campo('senha', 'Senha de acesso', 72, senha: true),
       ],
       salvar: (dados) => o == null
-          ? ApiClient.dio.post(_url, data: dados)
+          ? AuthService().cadastrarOperador(idPonto, dados)
           : ApiClient.dio.put('$_url/${o.id}', data: dados),
     );
   }
@@ -83,24 +78,15 @@ class OperadoresPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListaPaginada<Operador>(
-      titulo: selecionar ? 'Quem é você?' : 'Operadores do ponto',
+      titulo: 'Operadores do ponto',
       rotuloBusca: 'Nome do operador',
       buscar: _listar,
-      novo: selecionar ? null : () => _editar(context),
+      novo: () => _editar(context),
       item: (o, recarregar) => Card(
         child: ListTile(
           title: Text(o.nome),
           subtitle: Text(o.email),
-          onTap: !selecionar
-              ? null
-              : () => Sessao.entrar(
-                  context,
-                  Sessao(Perfil.operador, o.nome, id: o.id, idPonto: idPonto),
-                  const HomePage(),
-                ),
-          trailing: selecionar
-              ? null
-              : Row(
+          trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(

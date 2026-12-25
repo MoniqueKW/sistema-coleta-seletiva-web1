@@ -10,6 +10,7 @@ class Campo {
   final bool obrigatorio;
   final int max;
   final bool simNao; // valor "true" ou "false"
+  final bool senha; // oculta, não apara espaços e exige 8 caracteres
   final Map<String, String>? opcoes; // valor -> texto da lista
   final String? Function(String texto)? validar; // regra extra
 
@@ -20,6 +21,7 @@ class Campo {
     this.inicial,
     this.obrigatorio = true,
     this.simNao = false,
+    this.senha = false,
     this.opcoes,
     this.validar,
   });
@@ -89,7 +91,11 @@ class _FormDialogState extends State<_FormDialog> {
     try {
       await widget.salvar({
         for (final e in _controllers.entries)
-          e.key: e.value.text.trim().isEmpty ? null : e.value.text.trim(),
+          e.key: widget.campos.any((c) => c.chave == e.key && c.senha)
+              ? e.value.text
+              : e.value.text.trim().isEmpty
+              ? null
+              : e.value.text.trim(),
       });
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
@@ -147,6 +153,7 @@ class _FormDialogState extends State<_FormDialog> {
                     child: TextFormField(
                       controller: _controllers[c.chave],
                       maxLength: c.max,
+                      obscureText: c.senha,
                       keyboardType: c.chave == 'cep'
                           ? TextInputType.number
                           : null,
@@ -169,6 +176,9 @@ class _FormDialogState extends State<_FormDialog> {
                         }
                         if (c.chave == 'cep' && texto.length != 8) {
                           return 'Informe os 8 números';
+                        }
+                        if (c.senha && (v ?? '').length < 8) {
+                          return 'Use pelo menos 8 caracteres';
                         }
                         return c.validar?.call(texto);
                       },

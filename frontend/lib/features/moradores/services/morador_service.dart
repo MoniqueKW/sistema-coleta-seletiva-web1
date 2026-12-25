@@ -21,9 +21,8 @@ class MoradorService {
   Future<Morador> buscar(int id) async =>
       Morador.fromJson((await _dio.get('/moradores/$id')).data);
 
-  Future<void> salvar(Map<String, String?> dados, {int? id}) => id == null
-      ? _dio.post('/moradores', data: dados)
-      : _dio.put('/moradores/$id', data: dados);
+  Future<void> atualizar(int id, Map<String, String?> dados) =>
+      _dio.put('/moradores/$id', data: dados);
 
   Future<void> excluir(int id) => _dio.delete('/moradores/$id');
 
