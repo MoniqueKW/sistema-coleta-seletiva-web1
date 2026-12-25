@@ -1,5 +1,6 @@
 package br.com.brumon.siscoletaseletiva.service;
 
+import br.com.brumon.siscoletaseletiva.repository.UsuarioRepository;
 import br.com.brumon.siscoletaseletiva.dto.request.OperadorRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.response.OperadorResponseDTO;
 import br.com.brumon.siscoletaseletiva.model.entity.Operador;
@@ -21,7 +22,10 @@ public class OperadorService {
     private final PontoColetaRepository pontoRep;
     private final HistoricoRepository historicoRep;
 
-    public OperadorService(OperadorRepository rep, PontoColetaRepository pontoRep, HistoricoRepository historicoRep) {
+    private final UsuarioRepository usuarioRep;
+
+    public OperadorService(OperadorRepository rep, PontoColetaRepository pontoRep, HistoricoRepository historicoRep, UsuarioRepository usuarioRep) {
+        this.usuarioRep = usuarioRep;
         this.rep = rep;
         this.pontoRep = pontoRep;
         this.historicoRep = historicoRep;
@@ -107,6 +111,7 @@ public class OperadorService {
                     "Não é possível excluir o operador, pois ele possui registros vinculados no histórico de solicitações."
             );
         }
+        usuarioRep.deleteByOperador_Id(id);
         rep.delete(operador);
     }
 

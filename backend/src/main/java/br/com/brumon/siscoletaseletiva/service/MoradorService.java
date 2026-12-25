@@ -1,5 +1,6 @@
 package br.com.brumon.siscoletaseletiva.service;
 
+import br.com.brumon.siscoletaseletiva.repository.UsuarioRepository;
 import br.com.brumon.siscoletaseletiva.dto.request.MoradorRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.response.MoradorResponseDTO;
 import br.com.brumon.siscoletaseletiva.model.entity.Morador;
@@ -20,7 +21,10 @@ public class MoradorService {
     private final MoradorRepository rep;
     private final SolicitacaoRepository repSolicitacao;
     private final EnderecoRepository repEndereco;
-    public MoradorService(MoradorRepository rep, SolicitacaoRepository repSolicitacao, EnderecoRepository repEndereco) {
+    private final UsuarioRepository usuarioRep;
+
+    public MoradorService(MoradorRepository rep, SolicitacaoRepository repSolicitacao, EnderecoRepository repEndereco, UsuarioRepository usuarioRep) {
+        this.usuarioRep = usuarioRep;
         this.repEndereco = repEndereco;
         this.rep = rep;
         this.repSolicitacao = repSolicitacao;
@@ -102,6 +106,7 @@ public class MoradorService {
         }
         // os endereços pertencem só a este morador e precisam sair antes (chave estrangeira)
         repEndereco.deleteByMorador_Id(idMorador);
+        usuarioRep.deleteByMorador_Id(idMorador);
         rep.delete(morador);
     }
 

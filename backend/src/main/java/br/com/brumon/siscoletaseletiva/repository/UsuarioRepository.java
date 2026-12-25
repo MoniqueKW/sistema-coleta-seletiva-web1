@@ -12,4 +12,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     Optional<Usuario> findByEmailIgnoreCase(String email);
     boolean existsByEmailIgnoreCase(String email);
     boolean existsByPerfil(PerfilUsuario perfil);
+
+    void deleteByMorador_Id(Integer idMorador);
+
+    void deleteByOperador_Id(Integer idOperador);
 }

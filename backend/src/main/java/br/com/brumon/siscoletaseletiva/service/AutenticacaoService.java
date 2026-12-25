@@ -1,5 +1,11 @@
 package br.com.brumon.siscoletaseletiva.service;
 
+import br.com.brumon.siscoletaseletiva.dto.request.CadastroOperadorRequestDTO;
+import br.com.brumon.siscoletaseletiva.dto.request.OperadorRequestDTO;
+import br.com.brumon.siscoletaseletiva.dto.response.CadastroOperadorResponseDTO;
+import br.com.brumon.siscoletaseletiva.dto.response.OperadorResponseDTO;
+import br.com.brumon.siscoletaseletiva.model.entity.Operador;
+import br.com.brumon.siscoletaseletiva.repository.OperadorRepository;
 import br.com.brumon.siscoletaseletiva.dto.request.CadastroMoradorRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.request.LoginRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.request.MoradorRequestDTO;
@@ -26,6 +32,8 @@ public class AutenticacaoService {
     private final UsuarioRepository usuarioRepository;
     private final MoradorRepository moradorRepository;
     private final MoradorService moradorService;
+    private final OperadorRepository operadorRepository;
+    private final OperadorService operadorService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
@@ -33,12 +41,16 @@ public class AutenticacaoService {
             UsuarioRepository usuarioRepository,
             MoradorRepository moradorRepository,
             MoradorService moradorService,
+            OperadorRepository operadorRepository,
+            OperadorService operadorService,
             PasswordEncoder passwordEncoder,
             JwtService jwtService
     ) {
         this.usuarioRepository = usuarioRepository;
         this.moradorRepository = moradorRepository;
         this.moradorService = moradorService;
+        this.operadorRepository = operadorRepository;
+        this.operadorService = operadorService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -76,6 +88,46 @@ public class AutenticacaoService {
                 usuarioSalvo.getId(),
                 morador.getId(),
                 morador.getNome(),
+                usuarioSalvo.getEmail(),
+                usuarioSalvo.getPerfil().name()
+        );
+    }
+
+    @Transactional
+    public CadastroOperadorResponseDTO cadastrarOperador(
+            CadastroOperadorRequestDTO dto
+    ) {
+        String email = dto.email().trim().toLowerCase(Locale.ROOT);
+
+        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+            throw new RecursoDuplicadoException("Já existe uma conta com este e-mail.");
+        }
+
+        OperadorResponseDTO operadorCriado = operadorService.salvarOperador(
+                dto.idPonto(),
+                new OperadorRequestDTO(dto.nome(), email)
+        );
+
+        Operador operador = operadorRepository.findById(operadorCriado.id())
+                .orElseThrow(() -> new IllegalStateException(
+                        "Operador recém-cadastrado não foi encontrado."
+                ));
+
+        Usuario usuario = Usuario.builder()
+                .email(email)
+                .senha(passwordEncoder.encode(dto.senha()))
+                .perfil(PerfilUsuario.OPERADOR)
+                .ativo(true)
+                .operador(operador)
+                .build();
+
+        Usuario usuarioSalvo = usuarioRepository.save(usuario);
+
+        return new CadastroOperadorResponseDTO(
+                usuarioSalvo.getId(),
+                operador.getId(),
+                operador.getPontoColeta().getId(),
+                operador.getNome(),
                 usuarioSalvo.getEmail(),
                 usuarioSalvo.getPerfil().name()
         );

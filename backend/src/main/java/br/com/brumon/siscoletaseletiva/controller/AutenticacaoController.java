@@ -1,5 +1,7 @@
 package br.com.brumon.siscoletaseletiva.controller;
 
+import br.com.brumon.siscoletaseletiva.dto.request.CadastroOperadorRequestDTO;
+import br.com.brumon.siscoletaseletiva.dto.response.CadastroOperadorResponseDTO;
 import br.com.brumon.siscoletaseletiva.dto.request.CadastroMoradorRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.request.LoginRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.response.CadastroMoradorResponseDTO;
@@ -40,6 +42,20 @@ public class AutenticacaoController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
+    @Operation(
+            summary = "Cadastrar operador com acesso",
+            description = "Cadastra um operador vinculado a um ponto e cria suas credenciais. " +
+                    "Deve ser restrito ao administrador."
+    )
+    @PostMapping("/cadastro/operador")
+    public ResponseEntity<CadastroOperadorResponseDTO> cadastrarOperador(
+            @Valid @RequestBody CadastroOperadorRequestDTO dto
+    ) {
+        CadastroOperadorResponseDTO resposta =
+                autenticacaoService.cadastrarOperador(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+    }
+
     @Operation(
             summary = "Realizar login",
             description = "Autentica o usuário e retorna um token JWT."
