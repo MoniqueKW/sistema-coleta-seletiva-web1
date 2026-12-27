@@ -149,6 +149,7 @@ public class AutenticacaoService {
             );
         }
         String token = jwtService.gerarToken(
+                usuario.getId(),
                 usuario.getEmail(),
                 usuario.getPerfil()
         );
