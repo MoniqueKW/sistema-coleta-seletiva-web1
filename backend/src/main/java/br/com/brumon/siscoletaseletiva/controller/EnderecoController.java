@@ -1,5 +1,8 @@
 package br.com.brumon.siscoletaseletiva.controller;
 
+import br.com.brumon.siscoletaseletiva.security.ControleAcesso;
+import br.com.brumon.siscoletaseletiva.security.UsuarioLogado;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import br.com.brumon.siscoletaseletiva.dto.request.EnderecoRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.request.EnderecoUpdateRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.response.ApiErroResponse;
@@ -42,7 +45,10 @@ public class EnderecoController {
                     content = @Content(schema = @Schema(implementation = ApiErroResponse.class)))
     })
     @PostMapping
-    public ResponseEntity<EnderecoResponseDTO> criarEndereco(@RequestBody @Valid EnderecoRequestDTO dto) {
+    public ResponseEntity<EnderecoResponseDTO> criarEndereco(
+            @AuthenticationPrincipal UsuarioLogado usuario,
+            @RequestBody @Valid EnderecoRequestDTO dto) {
+        ControleAcesso.exigirMorador(usuario, dto.idMorador());
         EnderecoResponseDTO enderecoCriado = enderecoService.salvarEndereco(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(enderecoCriado);
     }
@@ -57,6 +63,7 @@ public class EnderecoController {
     })
     @GetMapping
     public ResponseEntity<Page<EnderecoResponseDTO>> listar(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id do morador dono dos endereços (opcional)")
             @RequestParam(required = false) Integer idMorador,
             @Parameter(description = "CEP exato (opcional)")
@@ -70,6 +77,9 @@ public class EnderecoController {
             @Parameter(description = "Parte do logradouro para filtrar (opcional)")
             @RequestParam(required = false) String logradouro,
             @ParameterObject Pageable pageable) {
+        if (usuario.idMorador() != null) {
+            idMorador = usuario.idMorador();
+        }
         // Se o usuário pediu 20, usa 20. Se pediu 500, limita a 100.
         Pageable limitacaoFixa = PageRequest.of(
                 pageable.getPageNumber(),
@@ -87,7 +97,10 @@ public class EnderecoController {
                     content = @Content(schema = @Schema(implementation = ApiErroResponse.class)))
     })
     @GetMapping("/{id}")
-    public ResponseEntity<EnderecoResponseDTO> findById(@PathVariable Integer id) {
+    public ResponseEntity<EnderecoResponseDTO> findById(
+            @AuthenticationPrincipal UsuarioLogado usuario,
+            @PathVariable Integer id) {
+        ControleAcesso.exigirMorador(usuario, enderecoService.findById(id).idMorador());
         EnderecoResponseDTO endereco = enderecoService.findById(id);
         return ResponseEntity.ok(endereco);
     }
@@ -103,8 +116,10 @@ public class EnderecoController {
     })
     @PutMapping("/{id}")
     public ResponseEntity<EnderecoResponseDTO> atualizarEndereco(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @PathVariable Integer id,
             @RequestBody @Valid EnderecoUpdateRequestDTO dto) {
+        ControleAcesso.exigirMorador(usuario, enderecoService.findById(id).idMorador());
         EnderecoResponseDTO enderecoAtualizado = enderecoService.atualizarEndereco(id, dto);
         return ResponseEntity.ok(enderecoAtualizado);
     }
@@ -117,7 +132,10 @@ public class EnderecoController {
                     content = @Content(schema = @Schema(implementation = ApiErroResponse.class)))
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteById(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteById(
+            @AuthenticationPrincipal UsuarioLogado usuario,
+            @PathVariable Integer id) {
+        ControleAcesso.exigirMorador(usuario, enderecoService.findById(id).idMorador());
         enderecoService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

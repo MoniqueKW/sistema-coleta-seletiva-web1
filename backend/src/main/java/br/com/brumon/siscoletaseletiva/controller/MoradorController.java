@@ -1,5 +1,8 @@
 package br.com.brumon.siscoletaseletiva.controller;
 
+import br.com.brumon.siscoletaseletiva.security.ControleAcesso;
+import br.com.brumon.siscoletaseletiva.security.UsuarioLogado;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import br.com.brumon.siscoletaseletiva.dto.request.MoradorRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.response.ApiErroResponse;
 import br.com.brumon.siscoletaseletiva.dto.response.MoradorResponseDTO;
@@ -72,7 +75,10 @@ public class MoradorController {
                     content = @Content(schema = @Schema(implementation = ApiErroResponse.class)))
     })
     @GetMapping("/{id}")
-    public ResponseEntity<MoradorResponseDTO> findById(@PathVariable Integer id) {
+    public ResponseEntity<MoradorResponseDTO> findById(
+            @AuthenticationPrincipal UsuarioLogado usuario,
+            @PathVariable Integer id) {
+        ControleAcesso.exigirMorador(usuario, id);
         MoradorResponseDTO morador = moradorServ.findById(id);
         return ResponseEntity.ok(morador);
     }
@@ -103,8 +109,10 @@ public class MoradorController {
     })
     @PutMapping("/{id}")
     public ResponseEntity<MoradorResponseDTO> atualizarMorador(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @PathVariable Integer id,
             @RequestBody @Valid MoradorRequestDTO dto) {
+        ControleAcesso.exigirMorador(usuario, id);
         MoradorResponseDTO moradorAtualizado = moradorServ.atualizarMorador(dto, id);
         return ResponseEntity.ok(moradorAtualizado);
     }

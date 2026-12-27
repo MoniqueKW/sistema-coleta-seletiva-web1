@@ -1,5 +1,9 @@
 package br.com.brumon.siscoletaseletiva.controller;
 
+import br.com.brumon.siscoletaseletiva.security.ControleAcesso;
+import br.com.brumon.siscoletaseletiva.security.UsuarioLogado;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import br.com.brumon.siscoletaseletiva.model.enums.PerfilUsuario;
 import br.com.brumon.siscoletaseletiva.dto.request.OperadorRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.response.ApiErroResponse;
 import br.com.brumon.siscoletaseletiva.dto.response.OperadorResponseDTO;
@@ -81,7 +85,13 @@ public class OperadorController {
                     content = @Content(schema = @Schema(implementation = ApiErroResponse.class)))
     })
     @GetMapping("/{id}")
-    public ResponseEntity<OperadorResponseDTO> findById(@Parameter(description = "Id do operador") @PathVariable Integer id) {
+    public ResponseEntity<OperadorResponseDTO> findById(
+            @AuthenticationPrincipal UsuarioLogado usuario,
+            @Parameter(description = "Id do operador") @PathVariable Integer id) {
+        //operador consulta apenas o próprio cadastro
+        if (usuario.perfil() == PerfilUsuario.OPERADOR) {
+            ControleAcesso.exigir(id.equals(usuario.idOperador()));
+        }
         OperadorResponseDTO operador = operadorServ.findById(id);
         return ResponseEntity.ok(operador);
     }
