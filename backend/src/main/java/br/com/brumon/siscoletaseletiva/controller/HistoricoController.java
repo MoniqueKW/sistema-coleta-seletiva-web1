@@ -1,5 +1,10 @@
 package br.com.brumon.siscoletaseletiva.controller;
 
+import br.com.brumon.siscoletaseletiva.security.ControleAcesso;
+import br.com.brumon.siscoletaseletiva.security.UsuarioLogado;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import br.com.brumon.siscoletaseletiva.service.SolicitacaoService;
+import br.com.brumon.siscoletaseletiva.model.enums.PerfilUsuario;
 import br.com.brumon.siscoletaseletiva.dto.response.ApiErroResponse;
 import br.com.brumon.siscoletaseletiva.dto.response.HistoricoResponseDTO;
 import br.com.brumon.siscoletaseletiva.service.HistoricoService;
@@ -21,10 +26,12 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Históricos", description = "Consulta do histórico de alterações das solicitações (RF09, RN03)")
 @RequestMapping("/historicos")
 public class HistoricoController {
+    private final SolicitacaoService solicitacaoServ;
     private final HistoricoService historicoServ;
 
-    public HistoricoController(HistoricoService historicoServ) {
+    public HistoricoController(HistoricoService historicoServ, SolicitacaoService solicitacaoServ) {
         this.historicoServ = historicoServ;
+        this.solicitacaoServ = solicitacaoServ;
     }
 
     @Operation(summary = "Lista o histórico de alterações com paginação e filtros",
@@ -38,11 +45,17 @@ public class HistoricoController {
     })
     @GetMapping
     public ResponseEntity<Page<HistoricoResponseDTO>> listar(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id do operador responsável pela alteração (opcional)")
             @RequestParam(required = false) Integer idOperador,
             @Parameter(description = "Id da solicitação (opcional)")
             @RequestParam(required = false) Integer idSolicitacao,
             @ParameterObject Pageable pageable) {
+        // só o admin consulta o histórico sem indicar a solicitação
+        if (usuario.perfil() != PerfilUsuario.ADMIN) {
+            ControleAcesso.exigir(idSolicitacao != null);
+            conferirDono(usuario, idSolicitacao);
+        }
         Pageable limitacaoFixa = PageRequest.of(
                 pageable.getPageNumber(),
                 Math.min(pageable.getPageSize(), 100),
@@ -59,9 +72,17 @@ public class HistoricoController {
     })
     @GetMapping("/{id}")
     public ResponseEntity<HistoricoResponseDTO> findById(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id do registro do histórico")
             @PathVariable Integer id) {
         HistoricoResponseDTO historico = historicoServ.findById(id);
+        conferirDono(usuario, historico.idSolicitacao());
         return ResponseEntity.ok(historico);
     }
+
+    private void conferirDono(UsuarioLogado usuario, Integer idSolicitacao) {
+        var solicitacao = solicitacaoServ.findById(idSolicitacao);
+        ControleAcesso.exigirSolicitacao(usuario, solicitacao.idMorador(), solicitacao.idPonto());
+    }
 }
+

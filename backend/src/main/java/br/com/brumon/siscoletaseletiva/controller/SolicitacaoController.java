@@ -1,5 +1,8 @@
 package br.com.brumon.siscoletaseletiva.controller;
 
+import br.com.brumon.siscoletaseletiva.security.ControleAcesso;
+import br.com.brumon.siscoletaseletiva.security.UsuarioLogado;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import br.com.brumon.siscoletaseletiva.dto.request.AgendamentoRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.request.ConclusaoRequestDTO;
 import br.com.brumon.siscoletaseletiva.dto.request.SolicitacaoRequestDTO;
@@ -26,7 +29,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.OffsetDateTime;
+        import java.time.OffsetDateTime;
 import java.util.List;
 
 @RestController
@@ -46,6 +49,7 @@ public class SolicitacaoController {
     })
     @GetMapping
     public ResponseEntity<Page<SolicitacaoResponseDTO>> listar(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id do morador (opcional)")
             @RequestParam(required = false) Integer idMorador,
             @Parameter(description = "Id do ponto de coleta (opcional)")
@@ -57,6 +61,13 @@ public class SolicitacaoController {
             @Parameter(description = "Data de criação final (opcional)")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dataFim,
             @ParameterObject Pageable pageable) {
+        // morador e operador não escolhem de quem são os dados
+        if (usuario.idMorador() != null) {
+            idMorador = usuario.idMorador();
+        }
+        if (usuario.idPonto() != null) {
+            idPonto = usuario.idPonto();
+        }
         Pageable limitacaoFixa = PageRequest.of(
                 pageable.getPageNumber(),
                 Math.min(pageable.getPageSize(), 100),
@@ -74,9 +85,11 @@ public class SolicitacaoController {
     })
     @GetMapping("/{id}")
     public ResponseEntity<SolicitacaoResponseDTO> findById(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
             @PathVariable Integer id) {
         SolicitacaoResponseDTO solicitacao = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, solicitacao.idMorador(), solicitacao.idPonto());
         return ResponseEntity.ok(solicitacao);
     }
     @Operation(summary = "Lista os itens de uma solicitação",
@@ -88,8 +101,11 @@ public class SolicitacaoController {
     })
     @GetMapping("/{id}/itens")
     public ResponseEntity<List<ItemSolicitacaoResponseDTO>> findItensBySolicitacaoId(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
             @PathVariable Integer id) {
+        var atual = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, atual.idMorador(), atual.idPonto());
         List<ItemSolicitacaoResponseDTO> itens = solicitacaoServ.findItensBySolicitacaoId(id);
         return ResponseEntity.ok(itens);
     }
@@ -102,15 +118,17 @@ public class SolicitacaoController {
     })
     @GetMapping("/protocolo/{protocolo}")
     public ResponseEntity<SolicitacaoResponseDTO> findByProtocolo(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Protocolo da solicitação")
             @PathVariable String protocolo) {
         SolicitacaoResponseDTO solicitacao = solicitacaoServ.findByProtocoloUnico(protocolo);
+        ControleAcesso.exigirSolicitacao(usuario, solicitacao.idMorador(), solicitacao.idPonto());
         return ResponseEntity.ok(solicitacao);
     }
     @Operation(summary = "Cria uma solicitação de recolhimento",
             description = "RF08 e RN01. Gera o protocolo e registra a situação SOLICITADA. O ponto precisa estar ativo e com recolhimento domiciliar, " +
                     "e todos os materiais precisam estar ativos e aceitos pelo ponto, sem repetição e dentro do limite. " +
-                    "Se algo falhar, nada é gravado. O idOperador é opcional (use quando o operador criar pelo morador).")
+                    "Se algo falhar, nada é gravado. O morador é conferido pelo token.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Solicitação criada"),
             @ApiResponse(responseCode = "400", description = "Entrada inválida",
@@ -122,10 +140,10 @@ public class SolicitacaoController {
     })
     @PostMapping
     public ResponseEntity<SolicitacaoResponseDTO> criarSolicitacao(
-            @RequestBody @Valid SolicitacaoRequestDTO dto,
-            @Parameter(description = "Id do operador responsável pelo registro (opcional)")
-            @RequestParam(required = false) Integer idOperador) {
-        SolicitacaoResponseDTO solicitacaoCriada = solicitacaoServ.salvarSolicitacao(dto, idOperador);
+            @AuthenticationPrincipal UsuarioLogado usuario,
+            @RequestBody @Valid SolicitacaoRequestDTO dto) {
+        ControleAcesso.exigirMorador(usuario, dto.idMorador());
+        SolicitacaoResponseDTO solicitacaoCriada = solicitacaoServ.salvarSolicitacao(dto, usuario.idOperador());
         return ResponseEntity.status(HttpStatus.CREATED).body(solicitacaoCriada);
     }
     @Operation(summary = "Atualiza uma solicitação",
@@ -144,12 +162,13 @@ public class SolicitacaoController {
     //ent fiz um dto so pra update da solicitacao, sem esses dados
     @PatchMapping("/{id}")
     public ResponseEntity<SolicitacaoResponseDTO> atualizarSolicitacao(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
             @PathVariable Integer id,
-            @Parameter(description = "Id do operador (opcional)")
-            @RequestParam(required = false) Integer idOperador,
             @RequestBody @Valid SolicitacaoUpdateRequestDTO dto) {
-        SolicitacaoResponseDTO solicitacaoAtualizada = solicitacaoServ.atualizarSolicitacao(id, idOperador, dto);
+        var atual = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, atual.idMorador(), atual.idPonto());
+        SolicitacaoResponseDTO solicitacaoAtualizada = solicitacaoServ.atualizarSolicitacao(id, usuario.idOperador(), dto);
         return ResponseEntity.ok(solicitacaoAtualizada);
     }
     @Operation(summary = "Agenda uma solicitação",
@@ -165,12 +184,13 @@ public class SolicitacaoController {
     })
     @PatchMapping("/{id}/agendar")
     public ResponseEntity<SolicitacaoResponseDTO> agendarSolicitacao(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
             @PathVariable Integer id,
-            @Parameter(description = "Id do operador do ponto")
-            @RequestParam Integer idOperador,
             @RequestBody @Valid AgendamentoRequestDTO dto) {
-        SolicitacaoResponseDTO solicitacaoAgendada = solicitacaoServ.agendarSolicitacao(id, dto, idOperador);
+        var atual = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, atual.idMorador(), atual.idPonto());
+        SolicitacaoResponseDTO solicitacaoAgendada = solicitacaoServ.agendarSolicitacao(id, dto, usuario.idOperador());
         return ResponseEntity.ok(solicitacaoAgendada);
     }
     @Operation(summary = "Recusa uma solicitação",
@@ -184,13 +204,14 @@ public class SolicitacaoController {
     })
     @PatchMapping("/{id}/recusar")
     public ResponseEntity<SolicitacaoResponseDTO> recusarSolicitacao(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
             @PathVariable Integer id,
-            @Parameter(description = "Id do operador do ponto")
-            @RequestParam Integer idOperador,
             @Parameter(description = "Justificativa da recusa")
             @RequestParam String motivo) {
-        SolicitacaoResponseDTO solicitacaoRecusada = solicitacaoServ.recusarSolicitacao(id, motivo, idOperador);
+        var atual = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, atual.idMorador(), atual.idPonto());
+        SolicitacaoResponseDTO solicitacaoRecusada = solicitacaoServ.recusarSolicitacao(id, motivo, usuario.idOperador());
         return ResponseEntity.ok(solicitacaoRecusada);
     }
     @Operation(summary = "Inicia o recolhimento",
@@ -204,15 +225,16 @@ public class SolicitacaoController {
     })
     @PatchMapping("/{id}/iniciar-recolhimento")
     public ResponseEntity<SolicitacaoResponseDTO> iniciarRecolhimento(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
-            @PathVariable Integer id,
-            @Parameter(description = "Id do operador do ponto")
-            @RequestParam Integer idOperador) {
-        SolicitacaoResponseDTO solicitacao = solicitacaoServ.iniciarRecolhimento(id, idOperador);
+            @PathVariable Integer id) {
+        var atual = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, atual.idMorador(), atual.idPonto());
+        SolicitacaoResponseDTO solicitacao = solicitacaoServ.iniciarRecolhimento(id, usuario.idOperador());
         return ResponseEntity.ok(solicitacao);
     }
     @Operation(summary = "Cancela uma solicitação",
-            description = "RF12. Só vale para solicitação SOLICITADA ou AGENDADA e exige motivo. O idOperador é opcional (o morador também pode cancelar).")
+            description = "RF12. Só vale para solicitação SOLICITADA ou AGENDADA e exige motivo. O operador é identificado pelo token.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Solicitação cancelada"),
             @ApiResponse(responseCode = "404", description = "Solicitação ou operador não encontrado",
@@ -222,13 +244,14 @@ public class SolicitacaoController {
     })
     @PatchMapping("/{id}/cancelar")
     public ResponseEntity<SolicitacaoResponseDTO> cancelarSolicitacao(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
             @PathVariable Integer id,
-            @Parameter(description = "Id do operador do ponto (opcional)")
-            @RequestParam(required = false) Integer idOperador,
             @Parameter(description = "Motivo do cancelamento")
             @RequestParam String motivo) {
-        SolicitacaoResponseDTO solicitacaoCancelada = solicitacaoServ.cancelarSolicitacao(id, motivo, idOperador);
+        var atual = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, atual.idMorador(), atual.idPonto());
+        SolicitacaoResponseDTO solicitacaoCancelada = solicitacaoServ.cancelarSolicitacao(id, motivo, usuario.idOperador());
         return ResponseEntity.ok(solicitacaoCancelada);
     }
     @Operation(summary = "Conclui uma solicitação",
@@ -245,12 +268,13 @@ public class SolicitacaoController {
     })
     @PatchMapping("/{id}/concluir")
     public ResponseEntity<SolicitacaoResponseDTO> concluirSolicitacao(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
             @PathVariable Integer id,
-            @Parameter(description = "Id do operador do ponto")
-            @RequestParam Integer idOperador,
             @RequestBody @Valid ConclusaoRequestDTO dto) {
-        SolicitacaoResponseDTO solicitacaoConcluida = solicitacaoServ.concluirSolicitacao(id, dto, idOperador);
+        var atual = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, atual.idMorador(), atual.idPonto());
+        SolicitacaoResponseDTO solicitacaoConcluida = solicitacaoServ.concluirSolicitacao(id, dto, usuario.idOperador());
         return ResponseEntity.ok(solicitacaoConcluida);
     }
     @Operation(summary = "Reagenda uma solicitação",
@@ -267,17 +291,18 @@ public class SolicitacaoController {
     })
     @PatchMapping("/{id}/reagendar")
     public ResponseEntity<SolicitacaoResponseDTO> reagendarSolicitacao(
+            @AuthenticationPrincipal UsuarioLogado usuario,
             @Parameter(description = "Id da solicitação")
             @PathVariable Integer id,
-            @Parameter(description = "Id do operador do ponto")
-            @RequestParam Integer idOperador,
             @Parameter(description = "Justificativa do reagendamento")
             @RequestParam String motivo,
             @Parameter(description = "Informações da tentativa sem sucesso")
             @RequestParam String infoTentativa,
             @RequestBody @Valid AgendamentoRequestDTO dto) {
+        var atual = solicitacaoServ.findById(id);
+        ControleAcesso.exigirSolicitacao(usuario, atual.idMorador(), atual.idPonto());
         SolicitacaoResponseDTO solicitacaoReagendada = solicitacaoServ.reagendarSolicitacao(id, motivo, infoTentativa,
-                dto, idOperador);
+                dto, usuario.idOperador());
         return ResponseEntity.ok(solicitacaoReagendada);
     }
 }
