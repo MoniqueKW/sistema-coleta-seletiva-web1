@@ -3,10 +3,12 @@ package br.com.brumon.siscoletaseletiva.config;
 import br.com.brumon.siscoletaseletiva.repository.UsuarioRepository;
 import br.com.brumon.siscoletaseletiva.security.JwtAuthenticationFilter;
 import br.com.brumon.siscoletaseletiva.security.JwtService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -14,8 +16,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 @Configuration
 public class SecurityConfig {
@@ -41,7 +45,10 @@ public class SecurityConfig {
                 //sem login (ou token expirado): 401;
                 //Perfil sem permissão: 403;
                 .exceptionHandling(erros -> erros
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                        .authenticationEntryPoint((request, response, e) -> escreverErro(response,
+                                HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Faça login para continuar."))
+                        .accessDeniedHandler((request, response, e) -> escreverErro(response,
+                                HttpStatus.FORBIDDEN, "FORBIDDEN", "Você não tem permissão para esta ação.")))
                 //a primeira regra que combinar vale, então a ordem importa
                 .authorizeHttpRequests(auth -> auth
                         //público
@@ -82,5 +89,16 @@ public class SecurityConfig {
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, usuarioRepository),
                         UsernamePasswordAuthenticationFilter.class)
                 .build();
+    }
+
+    //mesmo formato do ApiErroResponse; os textos são fixos, então o JSON é montado direto
+    private static void escreverErro(HttpServletResponse response, HttpStatus status,
+                                     String codigo, String mensagem) throws IOException {
+        response.setStatus(status.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write("""
+                {"status":%d,"code":"%s","mensagem":"%s","fieldErrors":{}}"""
+                .formatted(status.value(), codigo, mensagem));
     }
 }
