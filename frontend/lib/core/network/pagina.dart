@@ -18,11 +18,17 @@ class Pagina<T> {
   }
 }
 
-/// Usa a mensagem do ApiErroResponse do backend, quando houver.
+//Usa a mensagem do ApiErroResponse do backend, quando houver.
 String mensagemErro(Object erro) {
   if (erro is DioException) {
     final dados = erro.response?.data;
-    if (dados is Map && dados['mensagem'] != null) return '${dados['mensagem']}';
+    if (dados is Map && dados['mensagem'] != null) {
+      final campos = dados['fieldErrors'];
+      //mostra o motivo de cada campo, quando o back informar
+      return campos is Map && campos.isNotEmpty
+          ? campos.values.join('\n')
+          : '${dados['mensagem']}';
+    }
   }
   return 'Não foi possível falar com o servidor.';
 }
