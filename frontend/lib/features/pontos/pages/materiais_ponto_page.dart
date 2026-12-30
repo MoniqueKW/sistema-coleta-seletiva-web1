@@ -136,7 +136,8 @@ class MateriaisPontoPage extends StatelessWidget {
               subtitle: Text(
                 [
                   if (m?.orientacao != null) 'Preparo: ${m!.orientacao}',
-                  if (v.observacoes != null) v.observacoes!,
+                  if (v.observacoes != null)
+                    'Observações do ponto: ${v.observacoes}',
                   if (v.limite != null)
                     'Limite: ${v.limite} ${m?.unidade ?? ''}',
                 ].join('\n'),

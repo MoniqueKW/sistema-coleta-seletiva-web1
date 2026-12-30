@@ -125,19 +125,24 @@ class _FormDialogState extends State<_FormDialog> {
               children: [
                 for (final c in widget.campos)
                   if (c.opcoes != null)
-                    DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: c.rotulo,
-                        errorText: _errosApi[c.chave]?.toString(),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        initialValue:
+                            c.opcoes!.containsKey(c.inicial) ? c.inicial : null,
+                        decoration: InputDecoration(
+                          labelText: c.obrigatorio ? '${c.rotulo} *' : c.rotulo,
+                          errorText: _errosApi[c.chave]?.toString(),
+                        ),
+                        items: [
+                          for (final o in c.opcoes!.entries)
+                            DropdownMenuItem(value: o.key, child: Text(o.value)),
+                        ],
+                        onChanged: (v) => _controllers[c.chave]!.text = v ?? '',
+                        validator: (v) =>
+                            v == null ? 'Campo obrigatório' : null,
                       ),
-                      items: [
-                        for (final o in c.opcoes!.entries)
-                          DropdownMenuItem(value: o.key, child: Text(o.value)),
-                      ],
-                      onChanged: (v) => _controllers[c.chave]!.text = v ?? '',
-                      validator: (v) =>
-                          v == null ? 'Campo obrigatório' : null,
                     )
                   else if (c.simNao)
                     SwitchListTile(

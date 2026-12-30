@@ -254,7 +254,7 @@ class _CriarSolicitacaoPageState extends State<CriarSolicitacaoPage> {
             labelText: '${m.nome} (${m.unidade})',
             helperText: [
               if (m.limite != null) 'Limite: ${m.limite} ${m.unidade}.',
-              if (m.orientacao != null) m.orientacao!,
+              if (m.orientacao != null) 'Preparo: ${m.orientacao}',
             ].join(' '),
             helperMaxLines: 3,
             errorMaxLines: 2,

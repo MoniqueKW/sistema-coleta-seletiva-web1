@@ -68,6 +68,8 @@ public class MaterialAceitoService {
             throw new RegraNegocioException("O limite opcional deve ser maior que zero");
         }
 
+        UnidadeMedida.exigirInteiroEmPecas(
+                material.getUnidade(), dto.limiteOpcional(), material.getNome());
         MaterialAceito materialAceito = rep.save(MaterialAceito.builder()
                 .id(new MaterialAceitoId(idPonto, material.getId())) //Precisa da chave composta
                 .pontoColeta(ponto)
@@ -86,6 +88,8 @@ public class MaterialAceitoService {
         MaterialAceito materialAceito = rep.findByPontoColeta_IdAndMaterial_Id(idPonto, idMaterial)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Associação de material não encontrada"));
         materialAceito.setObservacoes(dto.observacoes());
+        UnidadeMedida.exigirInteiroEmPecas(materialAceito.getMaterial().getUnidade(),
+                dto.limiteOpcional(), materialAceito.getMaterial().getNome());
         materialAceito.setLimiteOpcional(dto.limiteOpcional());
         MaterialAceito salvo = rep.save(materialAceito);
         return converterParaDTO(salvo);

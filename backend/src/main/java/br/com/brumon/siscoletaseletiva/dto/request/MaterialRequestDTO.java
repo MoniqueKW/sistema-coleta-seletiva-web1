@@ -1,6 +1,7 @@
 package br.com.brumon.siscoletaseletiva.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record MaterialRequestDTO(
@@ -11,6 +12,7 @@ public record MaterialRequestDTO(
         String descricao,
         @NotBlank
         @Size(max = 20)
+        @Pattern(regexp = "kg|un|L", message = "A unidade deve ser kg, un ou L.")
         String unidade,
         @Size(max = 255)
         String orientacao

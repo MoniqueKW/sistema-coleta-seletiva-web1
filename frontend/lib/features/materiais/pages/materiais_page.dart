@@ -15,7 +15,9 @@ class MateriaisPage extends StatelessWidget {
       titulo: m == null ? 'Novo material' : 'Editar material',
       campos: [
         Campo('nome', 'Nome', 100, inicial: m?.nome),
-        Campo('unidade', 'Unidade de medida', 20, inicial: m?.unidade),
+        Campo('unidade', 'Unidade de medida', 20,
+            inicial: m?.unidade,
+            opcoes: const {'kg': 'Quilograma (kg)', 'un': 'Peça (un)', 'L': 'Litro (L)'}),
         Campo('descricao', 'Descrição', 255,
             inicial: m?.descricao, obrigatorio: false),
         Campo('orientacao', 'Orientação de preparo', 255,
@@ -87,7 +89,7 @@ class MateriaisPage extends StatelessWidget {
           title: Text('${m.nome} (${m.unidade})'),
           subtitle: Text(
             [
-              if (m.descricao != null) m.descricao!,
+              if (m.descricao != null) 'Descrição: ${m.descricao}',
               if (m.orientacao != null) 'Preparo: ${m.orientacao}',
               m.ativo ? 'Ativo' : 'Inativo',
             ].join('\n'),

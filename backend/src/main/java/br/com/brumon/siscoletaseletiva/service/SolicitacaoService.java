@@ -145,6 +145,8 @@ public class SolicitacaoService {
             if (itemDTO.qtdEstimada() == null || itemDTO.qtdEstimada().compareTo(BigDecimal.ZERO) <= 0) {
                 throw new RegraNegocioException("A quantidade estimada do material deve ser maior que zero.");
             }
+            UnidadeMedida.exigirInteiroEmPecas(
+                    material.getUnidade(), itemDTO.qtdEstimada(), material.getNome());
             //verifica o limite de recebimento, comparando se a qtdEstimada é maior que limiteOpcional
             MaterialAceitoId idMatAceito = new MaterialAceitoId(ponto.getId(), material.getId());
             MaterialAceito materialAceito = repMaterialAceito.findById(idMatAceito)
@@ -283,6 +285,8 @@ public class SolicitacaoService {
                 if (itemDTO.qtdEstimada() == null || itemDTO.qtdEstimada().compareTo(BigDecimal.ZERO) <= 0) {
                     throw new RegraNegocioException("A quantidade estimada do material deve ser maior que zero.");
                 }
+                UnidadeMedida.exigirInteiroEmPecas(
+                        material.getUnidade(), itemDTO.qtdEstimada(), material.getNome());
                 MaterialAceitoId idMatAceito = new MaterialAceitoId(ponto.getId(), material.getId());
                 MaterialAceito materialAceito = repMaterialAceito.findById(idMatAceito)
                         .orElseThrow(() -> new RegraNegocioException("O material não está associado ao ponto de coleta."));
@@ -482,6 +486,8 @@ public class SolicitacaoService {
             if(item.quantidadeEfetiva() == null || item.quantidadeEfetiva().compareTo(BigDecimal.ZERO) < 0) {
                 throw new RegraNegocioException("A quantidade efetiva do material deve ser maior ou igual a zero.");
             }
+            UnidadeMedida.exigirInteiroEmPecas(itemSolicitacao.getCopiaUnidade(),
+                    item.quantidadeEfetiva(), itemSolicitacao.getMaterial().getNome());
             if(!materiaisAdicionados.add(item.idMaterial())) {
                 throw new RegraNegocioException("O mesmo material não pode ser adicionado duas vezes à conclusão da solicitação.");
             }
