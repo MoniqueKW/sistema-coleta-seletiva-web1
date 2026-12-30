@@ -4,6 +4,7 @@ import 'package:coleta_seletiva_front/core/session/sessao.dart';
 import 'package:coleta_seletiva_front/core/widgets/form_dialog.dart';
 import 'package:coleta_seletiva_front/features/auth/services/auth_service.dart';
 import 'package:coleta_seletiva_front/features/home/pages/home_page.dart';
+import 'package:coleta_seletiva_front/features/pontos/pages/pontos_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -71,6 +72,9 @@ class _LoginPageState extends State<LoginPage> {
     await _entrar();
   }
 
+  void _abrir(Widget pagina) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => pagina));
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -133,6 +137,13 @@ class _LoginPageState extends State<LoginPage> {
                   TextButton(
                     onPressed: _entrando ? null : _cadastrar,
                     child: const Text('Criar conta de morador'),
+                  ),
+                  const Divider(height: 32),
+                  // consulta pública (seção 11 do PDF): não exige login
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.location_on_outlined),
+                    label: const Text('Consultar pontos e materiais'),
+                    onPressed: () => _abrir(const PontosPage()),
                   ),
                 ],
               ),
