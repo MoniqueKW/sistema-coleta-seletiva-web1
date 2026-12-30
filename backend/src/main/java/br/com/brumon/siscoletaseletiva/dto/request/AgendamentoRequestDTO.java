@@ -8,7 +8,7 @@ import java.time.OffsetDateTime;
 //Feito para Controller de Data de Agendamento de Solicitação
 public record AgendamentoRequestDTO(
         @NotNull
-        @Future
+        @Future(message = "A data do agendamento deve ser futura.")
         OffsetDateTime dataAgendamento
 ) {
 }
