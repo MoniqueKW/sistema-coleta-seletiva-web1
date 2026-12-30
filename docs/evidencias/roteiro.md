@@ -1,7 +1,5 @@
 # Evidências de teste
 
-Data: ____  Quem executou: ____  Commit: ____ (`git log --oneline -1`)
-
 ## Preparação
 
 - Back e front rodando, com as contas de demonstração.
