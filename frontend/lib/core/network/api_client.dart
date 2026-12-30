@@ -6,6 +6,9 @@ class ApiClient {
 
   static final Dio dio = _criar();
 
+  /// Chamado quando o back recusa o token da sessão atual (401). Definido no main.
+  static void Function()? aoExpirarSessao;
+
   static Dio _criar() => Dio(
     BaseOptions(
       baseUrl: baseUrl,
@@ -25,6 +28,17 @@ class ApiClient {
             options.headers['Authorization'] = 'Bearer $token';
           }
           handler.next(options);
+        },
+        onError: (erro, handler) {
+          final token = Sessao.atual?.token;
+          // compara o token para ignorar resposta atrasada de uma sessão anterior
+          if (erro.response?.statusCode == 401 &&
+              token != null &&
+              erro.requestOptions.headers['Authorization'] == 'Bearer $token') {
+            Sessao.atual = null; // evita repetir o aviso
+            aoExpirarSessao?.call();
+          }
+          handler.next(erro);
         },
       ),
     );
