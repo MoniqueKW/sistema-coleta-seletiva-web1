@@ -1,17 +1,50 @@
-# coleta_seletiva_front
+# Coleta Seletiva: interface web
 
-A new Flutter project.
+Interface em Flutter do [Sistema de Coleta Seletiva](../README.md), integrada à API em Spring Boot.
 
-## Getting Started
+## Requisitos
 
-This project is a starting point for a Flutter application.
+- Flutter com Dart 3.14.3 ou superior
+- Google Chrome
+- Backend rodando em `http://localhost:8080` (veja o README principal)
 
-A few resources to get you started if this is your first Flutter project:
+## Como executar
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+cd frontend
+flutter pub get
+flutter run -d chrome
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+No terminal, `R` reinicia o app e `q` encerra.
+
+Se a API estiver em outro endereço, altere a URL em `lib/core/network/api_client.dart`.
+
+## Acesso
+
+- **Sem login:** botão "Consultar pontos e materiais".
+- **Morador:** pode criar a conta na própria tela de login.
+- **Operador:** cadastrado pelo administrador em *Gerenciar pontos > Gerenciar operadores*.
+- **Administrador:** definido pelas variáveis `ADMIN_EMAIL` e `ADMIN_SENHA` do backend.
+
+A sessão fica só em memória: recarregar a página pede o login novamente.
+
+## Organização do código
+
+```text
+lib/
+├── core/        rede (Dio), sessão, tema, componentes e utilitários
+├── features/    uma pasta por funcionalidade (pages, services, models, widgets)
+└── main.dart    início do app e tratamento de sessão expirada
+```
+
+| Pasta em `features/` | Telas |
+|----------------------|-------|
+| `auth` | Login e criação de conta |
+| `home` | Início, conforme o perfil |
+| `pontos` | Consulta, administração e materiais aceitos |
+| `materiais` | Materiais recicláveis |
+| `moradores` | Moradores e endereços |
+| `operadores` | Responsáveis de cada ponto |
+| `solicitacoes` | Solicitar, listar, detalhar e atender |
+| `resumo` | Resumo gerencial |
