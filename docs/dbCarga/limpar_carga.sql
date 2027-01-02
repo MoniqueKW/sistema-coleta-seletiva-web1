@@ -34,6 +34,11 @@ DELETE FROM coleta_seletiva.solicitacao
 DELETE FROM coleta_seletiva.materialaceito
  WHERE id_ponto IN (SELECT id FROM coleta_seletiva.pontocoleta WHERE nome LIKE 'CARGA - Ponto %');
 
+-- Contas de login criadas pelo backend para os usuários da carga (quando DEMO_SENHA está definida).
+DELETE FROM coleta_seletiva.usuario
+ WHERE id_operador IN (SELECT id FROM coleta_seletiva.operador WHERE email LIKE 'operador.carga%@teste.local')
+    OR id_morador IN (SELECT id FROM coleta_seletiva.morador WHERE email LIKE 'carga%@teste.local');
+
 DELETE FROM coleta_seletiva.operador
  WHERE email LIKE 'operador.carga%@teste.local';
 
